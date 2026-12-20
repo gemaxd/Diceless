@@ -15,6 +15,8 @@ import com.manarimjesse.diceless.features.profile.search.mvi.ProfileImageSearchL
 import com.manarimjesse.diceless.features.profile.search.mvi.ProfileImageSearchActions
 import com.manarimjesse.diceless.features.profile.search.mvi.ProfileImageSearchState
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -45,6 +47,8 @@ class ProfileImageSearchViewModel @Inject constructor(
     var state by mutableStateOf<ProfileImageSearchListState>(ProfileImageSearchListState.Idle)
         private set
 
+    private var searchJob: Job? = null
+
     fun profileSave(player: PlayerData, backgroundProfile: ScryfallCard){
         viewModelScope.launch {
             insertPlayerWithBackground(player, backgroundProfile.toBackgroundProfile())
@@ -52,20 +56,22 @@ class ProfileImageSearchViewModel @Inject constructor(
     }
 
     fun querySearchForCards(query: String) {
-        if (query.length >= 3 ){
-            if (query.isBlank()) {
-                state = ProfileImageSearchListState.Error("Digite o nome do card")
-                return
-            }
+        val q = query.trim()
+        if (q.isBlank()) {
+            searchJob?.cancel()
+            state = ProfileImageSearchListState.Idle
+            return
+        }
 
+        searchJob?.cancel()
+        searchJob = viewModelScope.launch {
+            delay(400) // Debounce search to prevent rapid requests per keystroke
             state = ProfileImageSearchListState.Loading
-            viewModelScope.launch {
-                val result = searchCardUseCase.invoke(query)
-                state = result.fold(
-                    onSuccess = { ProfileImageSearchListState.Success(it) },
-                    onFailure = { ProfileImageSearchListState.Error(it.message ?: "Erro") }
-                )
-            }
+            val result = searchCardUseCase.invoke(q)
+            state = result.fold(
+                onSuccess = { ProfileImageSearchListState.Success(it) },
+                onFailure = { ProfileImageSearchListState.Error(it.message ?: "Erro") }
+            )
         }
     }
 

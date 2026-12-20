@@ -11,13 +11,13 @@ data class ScryfallCard(
     val cardId: String,
 
     @SerializedName("image_uris")
-    val imageUris: ImageUris,
+    val imageUris: ImageUris?,
 
     @SerializedName("card_faces")
     val cardFaces: List<CardFace>?,
 
     @SerializedName("artist")
-    val artistName: String,
+    val artistName: String? = "",
 
     @SerializedName("prints_search_uri")
     val printsSearchUri: String = ""
@@ -46,9 +46,31 @@ data class ImageUris(
     val borderCrop: String?
 )
 
-fun ScryfallCard.toBackgroundProfile() : BackgroundProfileData =
-    BackgroundProfileData(
-        id = this.imageUris.artCrop,
+fun ScryfallCard.getBestImageUrl(): String {
+    imageUris?.let {
+        it.artCrop.takeIf { s -> s.isNotBlank() }?.let { url -> return url }
+        it.large?.takeIf { s -> s.isNotBlank() }?.let { url -> return url }
+        it.normal?.takeIf { s -> s.isNotBlank() }?.let { url -> return url }
+        it.small?.takeIf { s -> s.isNotBlank() }?.let { url -> return url }
+        it.png?.takeIf { s -> s.isNotBlank() }?.let { url -> return url }
+    }
+    cardFaces?.forEach { face ->
+        face.imageUris?.let {
+            it.artCrop.takeIf { s -> s.isNotBlank() }?.let { url -> return url }
+            it.large?.takeIf { s -> s.isNotBlank() }?.let { url -> return url }
+            it.normal?.takeIf { s -> s.isNotBlank() }?.let { url -> return url }
+            it.small?.takeIf { s -> s.isNotBlank() }?.let { url -> return url }
+            it.png?.takeIf { s -> s.isNotBlank() }?.let { url -> return url }
+        }
+    }
+    return ""
+}
+
+fun ScryfallCard.toBackgroundProfile() : BackgroundProfileData {
+    val imageUrl = getBestImageUrl()
+    return BackgroundProfileData(
+        id = imageUrl.ifEmpty { this.cardId },
         cardName = this.name,
-        imageUri = this.imageUris.artCrop
+        imageUri = imageUrl
     )
+}

@@ -1,5 +1,6 @@
 package com.manarimjesse.diceless.features.common.components
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -7,6 +8,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
@@ -25,13 +27,14 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
-import com.manarimjesse.diceless.domain.model.enums.PositionEnum
-import com.manarimjesse.diceless.domain.model.enums.RotationEnum
-import com.manarimjesse.diceless.core.extensions.vertical
 import com.manarimjesse.diceless.core.designsystem.text.DiceLessTextStyle.CellLargeValue
+import com.manarimjesse.diceless.core.designsystem.text.DiceLessTextStyle.CellValue
+import com.manarimjesse.diceless.core.extensions.vertical
 import com.manarimjesse.diceless.domain.model.BackgroundProfileData
 import com.manarimjesse.diceless.domain.model.CommanderDamage
 import com.manarimjesse.diceless.domain.model.PlayerData
+import com.manarimjesse.diceless.domain.model.enums.PositionEnum
+import com.manarimjesse.diceless.domain.model.enums.RotationEnum
 import com.manarimjesse.diceless.features.battlegrid.mvi.BattleGridActions
 
 @Composable
@@ -135,49 +138,60 @@ fun CommanderDamageControlCell(
     cmdDamage: CommanderDamage,
     onAction: (BattleGridActions) -> Unit
 ) {
+    val iconSize = if (rotationEnum.isVerticalRotated()) 24.dp else 36.dp
+    val textSize = if (rotationEnum.isVerticalRotated()) CellValue else CellLargeValue
+
     Card(
         modifier = modifier
             .then(
                 if (rotationEnum.isVerticalRotated()) {
                     Modifier
-                        .vertical().fillMaxSize(0.7f)
+                        .vertical().fillMaxSize(0.75f)
                 } else {
-                    Modifier
+                    Modifier.fillMaxSize(0.5f)
                 }
             )
             .rotate(rotationEnum.degrees)
-            .padding(vertical = 12.dp, horizontal = 8.dp),
+            .padding(vertical = 12.dp, horizontal = 16.dp),
         elevation = CardDefaults.cardElevation(
             defaultElevation = 4.dp
         ),
         shape = RoundedCornerShape(15)
     ) {
-        Box(contentAlignment = Alignment.Center) {
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center
+        ) {
             backgroundProfileData?.let { bg ->
-                AsyncImage(
-                    alpha = 0.5f,
-                    model = bg.imageUri,
-                    contentDescription = bg.cardName,
-                    contentScale = ContentScale.FillWidth,
-                    alignment = Alignment.TopStart
-                )
+                if (bg.imageUri.isNotBlank()) {
+                    AsyncImage(
+                        modifier = Modifier.fillMaxSize(),
+                        alpha = 0.5f,
+                        model = bg.imageUri,
+                        contentDescription = bg.cardName,
+                        contentScale = ContentScale.Crop,
+                        alignment = Alignment.Center
+                    )
+                }
             }
 
             Text(
                 text = cmdDamage.damage.toString(),
-                style = CellLargeValue
+                style = textSize
             )
 
-            Column {
+            Column(
+                verticalArrangement = Arrangement.Center,
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
                 IconButton(
-                    modifier = Modifier
-                        .then(
-                            if (rotationEnum.isVerticalRotated()) {
-                                Modifier
-                            } else {
-                                Modifier.padding(4.dp)
-                            }
-                        ),
+                    modifier = Modifier.then(
+                        if (rotationEnum.isVerticalRotated()) {
+                            Modifier
+                        } else {
+                            Modifier.padding(8.dp)
+                        }
+                    ),
                     onClick = {
                         onAction(
                             BattleGridActions.OnCommanderDamageChanged(
@@ -189,30 +203,20 @@ fun CommanderDamageControlCell(
                     }
                 ) {
                     Icon(
+                        modifier = Modifier.size(iconSize),
                         contentDescription = "raise commander damage",
                         imageVector = Icons.Filled.KeyboardArrowUp,
                     )
                 }
 
-                Spacer(
+                IconButton(
                     modifier = Modifier.then(
                         if (rotationEnum.isVerticalRotated()) {
                             Modifier
                         } else {
-                            Modifier.height(4.dp)
+                            Modifier.padding(8.dp)
                         }
-                    )
-                )
-
-                IconButton(
-                    modifier = Modifier
-                        .then(
-                            if (rotationEnum.isVerticalRotated()) {
-                                Modifier
-                            } else {
-                                Modifier.padding(4.dp)
-                            }
-                        ),
+                    ),
                     onClick = {
                         onAction(
                             BattleGridActions.OnCommanderDamageChanged(
@@ -224,6 +228,7 @@ fun CommanderDamageControlCell(
                     }
                 ) {
                     Icon(
+                        modifier = Modifier.size(iconSize),
                         contentDescription = "lower commander damage",
                         imageVector = Icons.Filled.KeyboardArrowDown,
                     )

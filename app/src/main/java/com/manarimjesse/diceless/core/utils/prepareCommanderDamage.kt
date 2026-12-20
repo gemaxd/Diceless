@@ -7,12 +7,16 @@ fun prepareCommanderDamage(
     player: PlayerData,
     players: List<PlayerData>,
     numberOfPlayers: Int
-    ): MutableList<CommanderDamage> {
+): MutableList<CommanderDamage> {
+    val opponents = players.take(numberOfPlayers).filter { it.name != player.name }
+    val existingDamageMap = player.commanderDamageReceived.associateBy { it.name }
 
-        val opponents =
-            players.take(numberOfPlayers).filter { it.name != player.name }
-
-        return opponents.map {
-            CommanderDamage(name = it.name, damage = 0, backgroundProfile = it.backgroundProfile)
-        }.toMutableList()
-    }
+    return opponents.map { opponent ->
+        val existingDamage = existingDamageMap[opponent.name]?.damage ?: 0
+        CommanderDamage(
+            name = opponent.name,
+            damage = existingDamage,
+            backgroundProfile = opponent.backgroundProfile
+        )
+    }.toMutableList()
+}

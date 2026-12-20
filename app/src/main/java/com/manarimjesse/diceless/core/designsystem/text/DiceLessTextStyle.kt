@@ -23,7 +23,7 @@ object DiceLessTextStyle {
     val CellLargeValue = TextStyle(
         fontFamily = BarlowFont,
         fontWeight = FontWeight.Bold,
-        fontSize = 24.sp,
+        fontSize = 36.sp,
         letterSpacing = (-0.5).sp
     )
 

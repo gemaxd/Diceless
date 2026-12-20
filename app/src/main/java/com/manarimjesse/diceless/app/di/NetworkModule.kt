@@ -1,5 +1,6 @@
 package com.manarimjesse.diceless.app.di
 
+import android.util.Log
 import com.manarimjesse.diceless.data.datasource.remote.api.ScryfallApi
 import dagger.Module
 import dagger.Provides
@@ -18,6 +19,13 @@ object NetworkModule {
     @Singleton
     fun provideOkHttpClient(): OkHttpClient {
         return OkHttpClient.Builder()
+            .addInterceptor { chain ->
+                val request = chain.request()
+                Log.d("SCRYFALL_HTTP", "--> ${request.method} ${request.url}")
+                val response = chain.proceed(request)
+                Log.d("SCRYFALL_HTTP", "<-- ${response.code} ${request.url}")
+                response
+            }
             .addInterceptor { chain ->
 
                 val request = chain.request()

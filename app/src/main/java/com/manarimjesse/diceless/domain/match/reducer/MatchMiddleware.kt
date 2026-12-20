@@ -189,12 +189,24 @@ class MatchMiddleware @Inject constructor(
         dispatch: suspend (MatchAction) -> Unit
     ){
         val state = getState.invoke()
-        val updatedPlayers = state.matchData.players.map {
+        val numberOfPlayers = state.matchData.gameScheme.schemeEnum.numbersOfPlayers
+
+        val baseUpdatedPlayers = state.matchData.players.map {
             if (it.playerPosition == player.playerPosition) { // Usando uma chave única como a posição
                 it.copy(backgroundProfile = card)
             } else {
                 it
             }
+        }
+
+        val updatedPlayers = baseUpdatedPlayers.map { p ->
+            p.copy(
+                commanderDamageReceived = prepareCommanderDamage(
+                    player = p,
+                    players = baseUpdatedPlayers,
+                    numberOfPlayers = numberOfPlayers
+                )
+            )
         }
 
         val updatedReferencePlayers = state.players.map {

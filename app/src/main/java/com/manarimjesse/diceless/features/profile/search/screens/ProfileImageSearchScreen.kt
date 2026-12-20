@@ -51,6 +51,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.AsyncImage
 import com.manarimjesse.diceless.domain.model.PlayerData
 import com.manarimjesse.diceless.domain.model.ScryfallCard
+import com.manarimjesse.diceless.domain.model.getBestImageUrl
 import com.manarimjesse.diceless.domain.model.toBackgroundProfile
 import com.manarimjesse.diceless.features.profile.search.mvi.ProfileImageSearchListState
 import com.manarimjesse.diceless.features.profile.search.mvi.ProfileImageSearchActions
@@ -181,8 +182,7 @@ fun CardItem(
 ) {
     val navigator = LocalNavigator.current
 
-    val imageUrl = card.imageUris?.artCrop
-        ?: card.cardFaces?.firstOrNull()?.imageUris?.large
+    val imageUrl = card.getBestImageUrl().takeIf { it.isNotBlank() }
 
     Column (
         modifier = Modifier
@@ -256,7 +256,7 @@ fun CardItem(
                         )
                         Spacer(modifier = Modifier.padding(4.dp))
                         Text(
-                            text = card.artistName,
+                            text = card.artistName ?: "",
                             color = Color.White
                         )
                     }
