@@ -10,11 +10,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -42,10 +44,14 @@ fun LifeGrid(
             Box(
                 modifier = Modifier
                     .rotate(rotation.degrees)
-                    .fillMaxSize(),
+                    .fillMaxSize()
+                    .clip(
+                        shape = RoundedCornerShape(3)
+                    ),
             ) {
                 AsyncImage(
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier
+                        .fillMaxSize(),
                     model = playerData.backgroundProfile?.imageUri,
                     contentDescription = playerData.backgroundProfile?.cardName,
                     contentScale = ContentScale.Crop,
@@ -59,8 +65,11 @@ fun LifeGrid(
                             brush = Brush.verticalGradient(
                                 colors = listOf(
                                     Color.Black.copy(alpha = 1f),
-                                    if(playerData.backgroundProfile?.imageUri.isNullOrEmpty()){
-                                        Color(playerData.backgroundProfile?.backgroundColor ?: randomColor())
+                                    if (playerData.backgroundProfile?.imageUri.isNullOrEmpty()) {
+                                        Color(
+                                            playerData.backgroundProfile?.backgroundColor
+                                                ?: randomColor()
+                                        )
                                     } else Color.Transparent,
                                     Color.Black.copy(alpha = 1f)
                                 ),
@@ -80,7 +89,7 @@ fun LifeGrid(
                         .fillMaxWidth(0.5f)
                         .fillMaxHeight()
                         .align(Alignment.CenterStart),
-                ){}
+                ) {}
 
                 Box(
                     modifier = Modifier
@@ -92,7 +101,7 @@ fun LifeGrid(
                         .fillMaxWidth(0.5f)
                         .fillMaxHeight()
                         .align(Alignment.CenterEnd),
-                ){}
+                ) {}
 
                 Text(
                     modifier = Modifier.align(
@@ -105,7 +114,7 @@ fun LifeGrid(
                     color = Color.White
                 )
 
-                if (playerData.counters.any { it.isSelected }){
+                if (playerData.counters.any { it.isSelected }) {
                     Row(
                         modifier = Modifier
                             .padding(8.dp)
@@ -126,12 +135,17 @@ fun LifeGrid(
         RotationEnum.INVERTED -> {
             Box(
                 modifier = Modifier
-                    .fillMaxSize(),
+                    .fillMaxSize()
+                    .clip(
+                        shape = RoundedCornerShape(3)
+                    ),
             ) {
                 AsyncImage(
                     model = playerData.backgroundProfile?.imageUri,
                     contentDescription = playerData.backgroundProfile?.cardName,
-                    modifier = Modifier.fillMaxSize().rotate(RotationEnum.INVERTED.degrees),
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .rotate(RotationEnum.INVERTED.degrees),
                     contentScale = ContentScale.Crop,
                     alignment = Alignment.Center
                 )
@@ -143,8 +157,11 @@ fun LifeGrid(
                             brush = Brush.verticalGradient(
                                 colors = listOf(
                                     Color.Black.copy(alpha = 0.7f),
-                                    if(playerData.backgroundProfile?.imageUri.isNullOrEmpty()){
-                                        Color(playerData.backgroundProfile?.backgroundColor ?: randomColor())
+                                    if (playerData.backgroundProfile?.imageUri.isNullOrEmpty()) {
+                                        Color(
+                                            playerData.backgroundProfile?.backgroundColor
+                                                ?: randomColor()
+                                        )
                                     } else Color.Transparent,
                                     Color.Black.copy(alpha = 0.7f)
                                 ),
@@ -154,7 +171,7 @@ fun LifeGrid(
                         )
                 )
 
-                if (playerData.counters.any { it.isSelected }){
+                if (playerData.counters.any { it.isSelected }) {
                     Row(
                         modifier = Modifier
                             .padding(8.dp)
@@ -181,7 +198,7 @@ fun LifeGrid(
                         .fillMaxWidth(0.5f)
                         .fillMaxHeight()
                         .align(Alignment.CenterEnd),
-                ){}
+                ) {}
 
                 Box(
                     modifier = Modifier
@@ -193,7 +210,7 @@ fun LifeGrid(
                         .fillMaxWidth(0.5f)
                         .fillMaxHeight()
                         .align(Alignment.CenterStart),
-                ){}
+                ) {}
 
                 Text(
                     modifier = Modifier
@@ -211,7 +228,13 @@ fun LifeGrid(
         }
 
         RotationEnum.RIGHT -> {
-            Box(modifier = Modifier.fillMaxSize()) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .clip(
+                        shape = RoundedCornerShape(5)
+                    ),
+            ) {
                 AsyncImage(
                     model = playerData.backgroundProfile?.imageUri,
                     contentDescription = playerData.backgroundProfile?.cardName,
@@ -230,8 +253,11 @@ fun LifeGrid(
                             brush = Brush.horizontalGradient(
                                 colors = listOf(
                                     Color.Black.copy(alpha = 0.7f),
-                                    if(playerData.backgroundProfile?.imageUri.isNullOrEmpty()){
-                                        Color(playerData.backgroundProfile?.backgroundColor ?: randomColor())
+                                    if (playerData.backgroundProfile?.imageUri.isNullOrEmpty()) {
+                                        Color(
+                                            playerData.backgroundProfile?.backgroundColor
+                                                ?: randomColor()
+                                        )
                                     } else Color.Transparent,
                                     Color.Black.copy(alpha = 0.7f)
                                 ),
@@ -251,7 +277,7 @@ fun LifeGrid(
                         .fillMaxWidth()
                         .fillMaxHeight(0.5f)
                         .align(Alignment.TopCenter),
-                ){}
+                ) {}
 
                 Box(
                     modifier = Modifier
@@ -263,7 +289,7 @@ fun LifeGrid(
                         .fillMaxWidth()
                         .fillMaxHeight(0.5f)
                         .align(Alignment.BottomCenter),
-                ){}
+                ) {}
 
                 Text(
                     modifier = Modifier
@@ -281,7 +307,13 @@ fun LifeGrid(
         }
 
         RotationEnum.LEFT -> {
-            Box(modifier = Modifier.fillMaxSize()) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .clip(
+                        shape = RoundedCornerShape(5)
+                    ),
+            ) {
                 AsyncImage(
                     model = playerData.backgroundProfile?.imageUri,
                     contentDescription = playerData.backgroundProfile?.cardName,
@@ -300,8 +332,11 @@ fun LifeGrid(
                             brush = Brush.horizontalGradient(
                                 colors = listOf(
                                     Color.Black.copy(alpha = 0.7f),
-                                    if(playerData.backgroundProfile?.imageUri.isNullOrEmpty()){
-                                        Color(playerData.backgroundProfile?.backgroundColor ?: randomColor())
+                                    if (playerData.backgroundProfile?.imageUri.isNullOrEmpty()) {
+                                        Color(
+                                            playerData.backgroundProfile?.backgroundColor
+                                                ?: randomColor()
+                                        )
                                     } else Color.Transparent,
                                     Color.Black.copy(alpha = 0.7f)
                                 ),
@@ -321,7 +356,7 @@ fun LifeGrid(
                         .fillMaxWidth()
                         .fillMaxHeight(0.5f)
                         .align(Alignment.BottomCenter),
-                ){}
+                ) {}
 
                 Box(
                     modifier = Modifier
@@ -333,7 +368,7 @@ fun LifeGrid(
                         .fillMaxWidth()
                         .fillMaxHeight(0.5f)
                         .align(Alignment.TopCenter),
-                ){}
+                ) {}
 
                 Text(
                     modifier = Modifier
