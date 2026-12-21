@@ -2,23 +2,29 @@ package com.manarimjesse.diceless.features.battlegrid.viewmodel
 
 import android.util.Log
 import androidx.lifecycle.viewModelScope
-import com.manarimjesse.diceless.domain.model.enums.SchemeEnum
+import com.manarimjesse.diceless.core.utils.prepareCommanderDamage
 import com.manarimjesse.diceless.core.viewmodel.BaseViewModel
 import com.manarimjesse.diceless.data.repository.SettingsRepository
-import com.manarimjesse.diceless.domain.match.reducer.MatchAction
-import com.manarimjesse.diceless.domain.match.reducer.MatchMiddleware
-import com.manarimjesse.diceless.domain.match.reducer.MatchReducer
 import com.manarimjesse.diceless.domain.match.reducer.MatchState
-import com.manarimjesse.diceless.domain.match.reducer.MatchStore
 import com.manarimjesse.diceless.domain.model.BackgroundProfileData
 import com.manarimjesse.diceless.domain.model.CounterData
 import com.manarimjesse.diceless.domain.model.LifeChangeEvent
+import com.manarimjesse.diceless.domain.model.MatchData
 import com.manarimjesse.diceless.domain.model.MatchHistoryChangeSource
 import com.manarimjesse.diceless.domain.model.MatchHistoryRegistry
 import com.manarimjesse.diceless.domain.model.PendingLifeChange
 import com.manarimjesse.diceless.domain.model.PlayerData
+import com.manarimjesse.diceless.domain.model.enums.SchemeEnum
+import com.manarimjesse.diceless.domain.model.getDefaultCounterData
+import com.manarimjesse.diceless.domain.usecase.EndCurrentOpenMatchUseCase
+import com.manarimjesse.diceless.domain.usecase.GetAllPlayersUseCase
+import com.manarimjesse.diceless.domain.usecase.GetCurrentOpenMatchUseCase
+import com.manarimjesse.diceless.domain.usecase.InsertPlayerWithBackgroundUseCase
 import com.manarimjesse.diceless.domain.usecase.RegisterMatchHistoryUseCase
+import com.manarimjesse.diceless.domain.usecase.RegisterMatchUseCase
+import com.manarimjesse.diceless.domain.usecase.UpdateMatchUseCase
 import com.manarimjesse.diceless.domain.usecase.UpdatePlayerUseCase
+import com.manarimjesse.diceless.domain.usecase.UpdatePlayersUseCase
 import com.manarimjesse.diceless.features.battlegrid.mvi.BattleGridActions
 import com.manarimjesse.diceless.features.battlegrid.mvi.BattleGridState
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -26,6 +32,7 @@ import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
@@ -34,30 +41,33 @@ import javax.inject.Inject
 @HiltViewModel
 class BattleGridViewModel @Inject constructor(
     private val settingsRepository: SettingsRepository,
+    private val updatePlayersUseCase: UpdatePlayersUseCase,
     private val updatePlayerUseCase: UpdatePlayerUseCase,
     private val registerMatchHistoryUseCase: RegisterMatchHistoryUseCase,
-    private val reducer: MatchReducer,
-    private val middleware: MatchMiddleware,
-    private val initialMatchState: MatchState
-) : BaseViewModel<BattleGridActions, Unit, BattleGridState>() { //ACTION, RESULT, STATE
-
-    private val matchStore = MatchStore(
-        reducer = reducer,
-        middleware = middleware,
-        initialState = initialMatchState,
-        scope = viewModelScope
-    )
+    private val getAllPlayersUseCase: GetAllPlayersUseCase,
+    private val updateMatchUseCase: UpdateMatchUseCase,
+    private val endCurrentOpenMatchUseCase: EndCurrentOpenMatchUseCase,
+    private val fetchCurrentOpenMatchUseCase: GetCurrentOpenMatchUseCase,
+    private val registerMatchUseCase: RegisterMatchUseCase,
+    private val insertPlayerWithBackgroundUseCase: InsertPlayerWithBackgroundUseCase
+) : BaseViewModel<BattleGridActions, Unit, BattleGridState>() {
 
     private val _state = MutableStateFlow(BattleGridState())
-    val state: StateFlow<BattleGridState> = _state
+    val state: StateFlow<BattleGridState> = _state.asStateFlow()
 
-    val matchState: StateFlow<MatchState> = matchStore.state
+    private val _matchState = MutableStateFlow(MatchState())
+    val matchState: StateFlow<MatchState> = _matchState.asStateFlow()
 
     private val lifeChangeEvents = MutableSharedFlow<LifeChangeEvent>(extraBufferCapacity = 100)
     private val pendingLifeChanges = mutableMapOf<String, PendingLifeChange>()
+    private var lifeObserverStarted = false
 
     override val initialState: BattleGridState
         get() = BattleGridState()
+
+    init {
+        startLifeObserver()
+    }
 
     override fun onAction(action: BattleGridActions) {
         when (action) {
@@ -98,11 +108,10 @@ class BattleGridViewModel @Inject constructor(
             }
 
             is BattleGridActions.OnCommanderDamageChanged -> {
-                // Aplica regras de config antes de mudar dano
                 if (!state.value.allowSelfCommanderDamage &&
                     action.receivingPlayer.name == action.playerName
                 ) {
-                    return // Ignora se não permite dano a si mesmo
+                    return
                 }
                 onCommanderDamageChange(
                     receivingPlayer = action.receivingPlayer,
@@ -128,15 +137,13 @@ class BattleGridViewModel @Inject constructor(
             }
 
             is BattleGridActions.ToggleMonarchCounter -> {
-                viewModelScope.launch {
-                    matchStore.dispatch(MatchAction.ToggleMonarchCounter)
-                }
+                _matchState.value = _matchState.value.copy(
+                    showMonarchSymbol = !_matchState.value.showMonarchSymbol
+                )
             }
 
             is BattleGridActions.OnUpdateScheme -> {
-                viewModelScope.launch {
-                    matchStore.dispatch(MatchAction.OnChangeScheme(action.schemeEnum))
-                }
+                updateGameScheme(action.schemeEnum)
             }
 
             is BattleGridActions.OnBackgroundSelected -> {
@@ -146,40 +153,89 @@ class BattleGridViewModel @Inject constructor(
     }
 
     // ---------------------------------------------------------------------------------------------
-    // Initial load
+    // Initial Load & Settings
     // ---------------------------------------------------------------------------------------------
 
-    private fun onInitData(){
-        initializeMatchData()
+    private fun onInitData() {
         loadSettingsFromPrefs()
-    }
-
-    private fun initializeMatchData(){
         viewModelScope.launch {
-            matchStore.dispatch(MatchAction.InitializeMatch)
-            matchStore.dispatch(MatchAction.OnInitialPlayerLoad)
+            val players = getAllPlayersUseCase()
+            _matchState.value = _matchState.value.copy(players = players)
+
+            val currentOpenMatch = fetchCurrentOpenMatchUseCase()
+            if (currentOpenMatch == null) {
+                registerNewMatch()
+            } else {
+                val currentMatch = _matchState.value.matchData.copy(
+                    id = currentOpenMatch.id,
+                    players = currentOpenMatch.players,
+                    gameScheme = currentOpenMatch.gameScheme,
+                    createdAt = currentOpenMatch.createdAt
+                )
+                _matchState.value = _matchState.value.copy(matchData = currentMatch)
+            }
         }
     }
 
-    // ---------------------------------------------------------------------------------------------
-    // Settings
-    // ---------------------------------------------------------------------------------------------
+    private fun registerNewMatch() {
+        viewModelScope.launch {
+            val currentMatchData = _matchState.value.matchData
+            val playersList = _matchState.value.players.take(
+                currentMatchData.gameScheme.schemeEnum.numbersOfPlayers
+            )
+
+            val resetPlayers = playersList.map { player ->
+                player.copy(
+                    life = currentMatchData.startingLife,
+                    baseLife = currentMatchData.startingLife,
+                    counters = getDefaultCounterData(),
+                    commanderDamageReceived = prepareCommanderDamage(
+                        player = player,
+                        players = playersList,
+                        numberOfPlayers = playersList.size
+                    )
+                )
+            }
+
+            val newMatchData = MatchData(
+                players = resetPlayers,
+                startingLife = currentMatchData.startingLife,
+                gameScheme = currentMatchData.gameScheme,
+                createdAt = System.currentTimeMillis()
+            )
+
+            val currentMatchId = registerMatchUseCase(newMatchData)
+            val updatedMatch = newMatchData.copy(id = currentMatchId)
+            _matchState.value = _matchState.value.copy(matchData = updatedMatch)
+        }
+    }
 
     private fun loadSettingsFromPrefs() {
         viewModelScope.launch {
+            val startingLife = settingsRepository.getStartingLife()
+            val allowSelf = settingsRepository.getAllowSelfCommanderDamage()
+            val linkDamage = settingsRepository.getLinkCommanderDamageToLife()
+
             _state.value = _state.value.copy(
-                selectedStartingLife = settingsRepository.getStartingLife(),
-                allowSelfCommanderDamage = settingsRepository.getAllowSelfCommanderDamage(),
-                linkCommanderDamageToLife = settingsRepository.getLinkCommanderDamageToLife()
+                selectedStartingLife = startingLife,
+                allowSelfCommanderDamage = allowSelf,
+                linkCommanderDamageToLife = linkDamage
+            )
+            _matchState.value = _matchState.value.copy(
+                selectedStartingLife = startingLife,
+                allowSelfCommanderDamage = allowSelf,
+                linkCommanderDamageToLife = linkDamage
             )
         }
     }
 
     private fun updateStartingLife(life: Int) {
         viewModelScope.launch {
-            val newLife = life.coerceAtLeast(1) // Garante >= 1
+            val newLife = life.coerceAtLeast(1)
             settingsRepository.saveStartingLife(newLife)
             _state.value = _state.value.copy(selectedStartingLife = newLife)
+            _matchState.value = _matchState.value.copy(selectedStartingLife = newLife)
+
             _state.value.totalPlayers.forEach {
                 updatePlayerUseCase(it.copy(baseLife = newLife))
             }
@@ -190,6 +246,7 @@ class BattleGridViewModel @Inject constructor(
         viewModelScope.launch {
             settingsRepository.saveAllowSelfCommanderDamage(enabled)
             _state.value = _state.value.copy(allowSelfCommanderDamage = enabled)
+            _matchState.value = _matchState.value.copy(allowSelfCommanderDamage = enabled)
         }
     }
 
@@ -197,87 +254,212 @@ class BattleGridViewModel @Inject constructor(
         viewModelScope.launch {
             settingsRepository.saveLinkCommanderDamageToLife(enabled)
             _state.value = _state.value.copy(linkCommanderDamageToLife = enabled)
+            _matchState.value = _matchState.value.copy(linkCommanderDamageToLife = enabled)
         }
     }
 
     // ---------------------------------------------------------------------------------------------
-    // Game logic
+    // Game Logic
     // ---------------------------------------------------------------------------------------------
 
     private fun restartMatch() {
         viewModelScope.launch {
-            matchStore.dispatch(MatchAction.RestartMatch)
+            val currentState = _matchState.value
+            val updatedPlayers = currentState.players.map { player ->
+                player.copy(
+                    life = currentState.selectedStartingLife,
+                    baseLife = currentState.selectedStartingLife,
+                    counters = getDefaultCounterData(),
+                    commanderDamageReceived = prepareCommanderDamage(
+                        player = player,
+                        players = currentState.players,
+                        numberOfPlayers = currentState.scheme?.numbersOfPlayers ?: SchemeEnum.SOLO.numbersOfPlayers
+                    )
+                )
+            }
+
+            updatePlayersUseCase(updatedPlayers)
+
+            endCurrentOpenMatchUseCase(
+                matchId = currentState.matchData.id,
+                finishedAt = System.currentTimeMillis()
+            )
+
+            _matchState.value = currentState.copy(
+                players = updatedPlayers,
+                winnerId = null
+            )
+
+            val currentOpenMatch = fetchCurrentOpenMatchUseCase()
+            if (currentOpenMatch == null) {
+                registerNewMatch()
+            } else {
+                val currentMatch = currentState.matchData.copy(
+                    id = currentOpenMatch.id,
+                    players = currentOpenMatch.players,
+                    gameScheme = currentOpenMatch.gameScheme,
+                    createdAt = currentOpenMatch.createdAt
+                )
+                _matchState.value = _matchState.value.copy(matchData = currentMatch)
+            }
         }
     }
 
-    private fun updatePlayerBackground(
-        player: PlayerData,
-        card: BackgroundProfileData
-    ) {
+    private fun updatePlayerBackground(player: PlayerData, card: BackgroundProfileData) {
         viewModelScope.launch {
-            matchStore.dispatch(
-                MatchAction.OnBackgroundSelected(
-                    player = player,
-                    card = card
+            val currentState = _matchState.value
+            val numberOfPlayers = currentState.matchData.gameScheme.schemeEnum.numbersOfPlayers
+
+            val baseUpdatedPlayers = currentState.matchData.players.map {
+                if (it.playerPosition == player.playerPosition) {
+                    it.copy(backgroundProfile = card)
+                } else {
+                    it
+                }
+            }
+
+            val updatedPlayers = baseUpdatedPlayers.map { p ->
+                p.copy(
+                    commanderDamageReceived = prepareCommanderDamage(
+                        player = p,
+                        players = baseUpdatedPlayers,
+                        numberOfPlayers = numberOfPlayers
+                    )
                 )
+            }
+
+            val updatedReferencePlayers = currentState.players.map {
+                if (it.playerPosition == player.playerPosition) {
+                    it.copy(backgroundProfile = card)
+                } else {
+                    it
+                }
+            }
+
+            val updatedReferencePlayer = updatedReferencePlayers.first {
+                player.playerPosition.name == it.playerPosition.name
+            }
+
+            insertPlayerWithBackgroundUseCase(updatedReferencePlayer, card)
+
+            val updatedMatch = currentState.matchData.copy(players = updatedPlayers)
+            updateMatchUseCase(updatedMatch)
+
+            _matchState.value = currentState.copy(
+                matchData = updatedMatch,
+                players = updatedReferencePlayers
             )
         }
     }
 
-    private fun updateGameScheme(
-        schemeEnum: SchemeEnum
-    ) {
-        updateBattleGridState {
-            selectedScheme = schemeEnum
+    private fun updateGameScheme(schemeEnum: SchemeEnum) {
+        viewModelScope.launch {
+            val currentState = _matchState.value
+            val gameScheme = currentState.matchData.gameScheme.copy(
+                schemeEnum = schemeEnum,
+                schemeName = schemeEnum.name
+            )
+
+            val playersList = currentState.players.take(gameScheme.schemeEnum.numbersOfPlayers)
+            val resetPlayers = playersList.map { player ->
+                player.copy(
+                    life = currentState.matchData.startingLife,
+                    baseLife = currentState.matchData.startingLife,
+                    counters = getDefaultCounterData(),
+                    commanderDamageReceived = prepareCommanderDamage(
+                        player = player,
+                        players = playersList,
+                        numberOfPlayers = playersList.size
+                    )
+                )
+            }
+
+            val updatedMatch = currentState.matchData.copy(
+                players = resetPlayers,
+                gameScheme = gameScheme
+            )
+
+            updateMatchUseCase(updatedMatch)
+            _state.value = _state.value.copy(selectedScheme = schemeEnum)
+            _matchState.value = currentState.copy(matchData = updatedMatch)
+
+            restartMatch()
         }
-
-        restartMatch()
     }
-
 
     fun onLifeChange(player: PlayerData, amount: Int) {
         viewModelScope.launch {
-            matchStore.dispatch(MatchAction.OnLifeChange(player = player, delta = amount))
+            lifeChangeEvents.emit(LifeChangeEvent(player = player, delta = amount))
+
+            val currentMatch = _matchState.value.matchData
+            val updatedPlayers = currentMatch.players.map { p ->
+                if (p.playerPosition.name == player.playerPosition.name) {
+                    p.copy(life = p.life + amount)
+                } else {
+                    p
+                }
+            }
+
+            val updatedMatch = currentMatch.copy(players = updatedPlayers)
+            updateMatchUseCase(updatedMatch)
+
+            val winnerId = checkMatchEnd(updatedPlayers)
+            _matchState.value = _matchState.value.copy(
+                matchData = updatedMatch,
+                winnerId = winnerId
+            )
         }
     }
 
     private fun toggleCounterState(player: PlayerData, counterToToggle: CounterData) {
         viewModelScope.launch {
-            val updatedPlayers = _state.value.activePlayers.map { p ->
+            val currentState = _matchState.value
+            val updatedPlayers = currentState.matchData.players.map { p ->
                 if (p.playerPosition == player.playerPosition) {
-                    // Atualiza a lista de contadores para o jogador específico
                     val updatedCounters = p.counters.map { c ->
                         if (c.id == counterToToggle.id) {
                             c.toggleValue?.let { toggleValue ->
-                                c.copy(toggleValue = !toggleValue) // Inverte o estado de seleção
+                                c.copy(toggleValue = !toggleValue)
                             } ?: c
                         } else {
                             c
                         }
                     }
-                    registerCounterChange(player = p, counters = updatedCounters)
+                    updatePlayerUseCase(p.copy(counters = updatedCounters))
                     p.copy(counters = updatedCounters)
                 } else {
                     p
                 }
             }
 
-            updatedPlayers.forEach {
-                updatePlayerUseCase(it)
-            }
-
+            val updatedMatch = currentState.matchData.copy(players = updatedPlayers)
+            updateMatchUseCase(updatedMatch)
+            _matchState.value = currentState.copy(matchData = updatedMatch)
             _state.value = _state.value.copy(activePlayers = updatedPlayers)
         }
     }
 
     private fun selectCounter(player: PlayerData, counterToToggle: CounterData) {
         viewModelScope.launch {
-            matchStore.dispatch(
-                MatchAction.OnCounterSelected(
-                    player = player,
-                    counter = counterToToggle
-                )
-            )
+            val currentState = _matchState.value
+            val updatedPlayers = currentState.matchData.players.map { p ->
+                if (p.playerPosition == player.playerPosition) {
+                    val updatedCounters = p.counters.map { c ->
+                        if (c.id == counterToToggle.id) {
+                            c.copy(isSelected = !c.isSelected)
+                        } else {
+                            c
+                        }
+                    }
+                    p.copy(counters = updatedCounters)
+                } else {
+                    p
+                }
+            }
+
+            val updatedMatch = currentState.matchData.copy(players = updatedPlayers)
+            updateMatchUseCase(updatedMatch)
+            _matchState.value = currentState.copy(matchData = updatedMatch)
         }
     }
 
@@ -287,13 +469,27 @@ class BattleGridViewModel @Inject constructor(
         updateValue: Int
     ) {
         viewModelScope.launch {
-            matchStore.dispatch(
-                MatchAction.OnChangeCounterValue(
-                    player = player,
-                    counter = counterToToggle,
-                    delta = updateValue
-                )
-            )
+            val currentState = _matchState.value
+            val updatedPlayers = currentState.matchData.players.map { p ->
+                if (p.playerPosition == player.playerPosition) {
+                    val updatedCounters = p.counters.map { c ->
+                        if (c.id == counterToToggle.id) {
+                            c.value?.let { value ->
+                                c.copy(value = value + updateValue)
+                            } ?: c
+                        } else {
+                            c
+                        }
+                    }
+                    p.copy(counters = updatedCounters)
+                } else {
+                    p
+                }
+            }
+
+            val updatedMatch = currentState.matchData.copy(players = updatedPlayers)
+            updateMatchUseCase(updatedMatch)
+            _matchState.value = currentState.copy(matchData = updatedMatch)
         }
     }
 
@@ -303,47 +499,60 @@ class BattleGridViewModel @Inject constructor(
         amount: Int
     ) {
         viewModelScope.launch {
-            matchStore.dispatch(
-                MatchAction.OnCommanderDamageChanged(
-                    receivingPlayer = receivingPlayer,
-                    playerName = playerName,
-                    amount = amount
-                )
+            val currentState = _matchState.value
+            val updatedPlayers = currentState.matchData.players.map { player ->
+                if (player.name == receivingPlayer.name) {
+                    player.copy(
+                        commanderDamageReceived = player.commanderDamageReceived.map { damageEntry ->
+                            if (damageEntry.name == playerName) {
+                                damageEntry.copy(
+                                    damage = maxOf(0, damageEntry.damage + amount)
+                                )
+                            } else {
+                                damageEntry
+                            }
+                        }.toMutableList()
+                    )
+                } else {
+                    player
+                }
+            }
+
+            val updatedMatch = currentState.matchData.copy(players = updatedPlayers)
+            updateMatchUseCase(updatedMatch)
+
+            val winnerId = checkMatchEnd(updatedPlayers)
+            _matchState.value = currentState.copy(
+                matchData = updatedMatch,
+                winnerId = winnerId
             )
         }
+    }
+
+    private fun checkMatchEnd(players: List<PlayerData>): String? {
+        if (players.size > 1) {
+            val alive = players.filter { it.life > 0 }
+            return if (alive.size == 1) alive.first().playerPosition.name else null
+        }
+        return null
     }
 
     // ---------------------------------------------------------------------------------------------
-    // Helpers
+    // Match History Debounce Observer
     // ---------------------------------------------------------------------------------------------
-    private fun updateBattleGridState(properties: BattleGridState.() -> Unit) {
-        viewModelScope.launch {
-            val battleGridState = _state.value.copy().apply(properties)
-            _state.emit(
-                battleGridState
-            )
-        }
-    }
 
-    //-------------------------------------------------------------------------
+    @OptIn(FlowPreview::class)
+    private fun startLifeObserver() {
+        if (lifeObserverStarted) return
+        lifeObserverStarted = true
 
-    private fun registerLifeChange(player: PlayerData, amount: Int) {
         viewModelScope.launch {
-            matchStore.dispatch(MatchAction.OnLifeChange(player, amount))
-        }
-    }
-
-    private fun registerCounterChange(player: PlayerData, counters: List<CounterData>) {
-        viewModelScope.launch {
-            updatePlayerUseCase.invoke(
-                player.copy(counters = counters)
-            )
-        }
-    }
-
-    private fun registerMatchHistory(matchHistoryRegistry: MatchHistoryRegistry) {
-        viewModelScope.launch {
-            registerMatchHistoryUseCase.invoke(matchHistoryRegistry = matchHistoryRegistry)
+            lifeChangeEvents
+                .onEach { accumulateLifeChange(it) }
+                .debounce(700)
+                .collect {
+                    flushLifeChangesToHistory()
+                }
         }
     }
 
@@ -352,14 +561,12 @@ class BattleGridViewModel @Inject constructor(
         val current = pendingLifeChanges[playerKey]
 
         if (current == null) {
-            // Primeira mudança do ciclo
             pendingLifeChanges[playerKey] = PendingLifeChange(
                 totalDelta = event.delta,
                 lifeBefore = event.player.life,
                 lifeAfter = event.player.life + event.delta
             )
         } else {
-            // Já existe, acumula
             pendingLifeChanges[playerKey] = current.copy(
                 totalDelta = current.totalDelta + event.delta,
                 lifeAfter = current.lifeAfter + event.delta
@@ -370,50 +577,29 @@ class BattleGridViewModel @Inject constructor(
     private fun flushLifeChangesToHistory() {
         pendingLifeChanges.forEach { (playerId, change) ->
             if (change.totalDelta == 0) return@forEach
-            Log.d("MatchData - ID", "${_state.value.matchData.id}")
 
-            registerMatchHistory(
-                MatchHistoryRegistry(
-                    matchId = _state.value.matchData.id,
-                    playerId = playerId,
-                    delta = change.totalDelta,
-                    lifeBefore = change.lifeBefore,
-                    lifeAfter = change.lifeAfter,
-                    timestamp = System.currentTimeMillis(),
-                    source = if (change.totalDelta > 0)
-                        MatchHistoryChangeSource.HEAL
-                    else
-                        MatchHistoryChangeSource.DAMAGE
+            viewModelScope.launch {
+                registerMatchHistoryUseCase(
+                    MatchHistoryRegistry(
+                        matchId = _matchState.value.matchData.id,
+                        playerId = playerId,
+                        delta = change.totalDelta,
+                        lifeBefore = change.lifeBefore,
+                        lifeAfter = change.lifeAfter,
+                        timestamp = System.currentTimeMillis(),
+                        source = if (change.totalDelta > 0)
+                            MatchHistoryChangeSource.HEAL
+                        else
+                            MatchHistoryChangeSource.DAMAGE
+                    )
                 )
-            )
+            }
         }
-
         pendingLifeChanges.clear()
     }
 
     override fun onCleared() {
         super.onCleared()
-
-        viewModelScope.launch {
-            flushLifeChangesToHistory()
-        }
-    }
-
-    //------------------------------------
-    // Observers
-    //------------------------------------
-    @OptIn(FlowPreview::class)
-    private fun observeLifeDebounce() {
-        viewModelScope.launch {
-            lifeChangeEvents
-                .onEach { event ->
-                    accumulateLifeChange(event)
-                }
-                .debounce(700) // espera o usuário parar de clicar
-                .collect {
-                    flushLifeChangesToHistory()
-                }
-        }
+        flushLifeChangesToHistory()
     }
 }
-

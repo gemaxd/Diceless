@@ -4,9 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -44,8 +42,7 @@ fun CommanderDamageGrid(
     onAction: (BattleGridActions) -> Unit
 ) {
     Box(
-        modifier = Modifier
-            .fillMaxSize(),
+        modifier = Modifier.fillMaxSize(),
         contentAlignment = Alignment.Center
     ) {
         Text(
@@ -89,7 +86,7 @@ fun CommanderDamageGrid(
                     playerData.commanderDamageReceived.forEach { cmd ->
                         CommanderDamageControlCell(
                             modifier = Modifier.weight(1f),
-                            cmd.backgroundProfile,
+                            backgroundProfileData = cmd.backgroundProfile,
                             playerData = playerData,
                             rotationEnum = rotationEnum,
                             cmdDamage = cmd,
@@ -113,14 +110,14 @@ fun CommanderDamageGrid(
                         }
                     )
                 ) {
-                    playerData.commanderDamageReceived.filterNot{ it.name == playerData.name }.forEach { cmd ->
+                    playerData.commanderDamageReceived.filterNot { it.name == playerData.name }.forEach { cmd ->
                         CommanderDamageControlCell(
                             modifier = Modifier.weight(1f),
-                            cmd.backgroundProfile,
+                            backgroundProfileData = cmd.backgroundProfile,
                             playerData = playerData,
                             rotationEnum = rotationEnum,
                             cmdDamage = cmd,
-                            onAction = onAction,
+                            onAction = onAction
                         )
                     }
                 }
@@ -308,16 +305,16 @@ fun PreviewCommanderDamageGridNONE() {
 @Composable
 fun PreviewCommanderDamageGridINVERTED() {
     val playerData = PlayerData(
-            backgroundProfile = BackgroundProfileData(),
-            name = "Teste",
-            playerPosition = PositionEnum.PLAYER_ONE,
-            commanderDamageReceived = mutableListOf(
-                CommanderDamage(
-                    name = "teste",
-                    damage = 10
-                )
+        backgroundProfile = BackgroundProfileData(),
+        name = "Teste",
+        playerPosition = PositionEnum.PLAYER_ONE,
+        commanderDamageReceived = mutableListOf(
+            CommanderDamage(
+                name = "teste",
+                damage = 10
             )
         )
+    )
 
     CommanderDamageGrid(
         playerData = playerData,

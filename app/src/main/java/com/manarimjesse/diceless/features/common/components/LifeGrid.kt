@@ -17,14 +17,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.manarimjesse.diceless.domain.model.enums.RotationEnum
-import com.manarimjesse.diceless.core.extensions.vertical
 import com.manarimjesse.diceless.domain.model.PlayerData
 import com.manarimjesse.diceless.domain.model.randomColor
 import com.manarimjesse.diceless.presentation.battlegrid.components.button.CounterPill
@@ -38,350 +36,122 @@ fun LifeGrid(
     onAction: (BattleGridActions) -> Unit
 ) {
     val scrollState = rememberScrollState()
+    val isVertical = rotation.isVerticalRotated()
+    val roundedCorner = if (isVertical) 5 else 3
 
-    when (rotation) {
-        RotationEnum.NONE -> {
-            Box(
+    RotatableCell(
+        modifier = Modifier.clip(RoundedCornerShape(roundedCorner)),
+        rotation = rotation
+    ) {
+        AsyncImage(
+            modifier = Modifier.fillMaxSize(),
+            model = playerData.backgroundProfile?.imageUri,
+            contentDescription = playerData.backgroundProfile?.cardName,
+            contentScale = ContentScale.Crop,
+            alignment = Alignment.Center
+        )
+
+        val gradientBrush = if (isVertical) {
+            Brush.horizontalGradient(
+                colors = listOf(
+                    Color.Black.copy(alpha = 0.7f),
+                    if (playerData.backgroundProfile?.imageUri.isNullOrEmpty()) {
+                        Color(
+                            playerData.backgroundProfile?.backgroundColor ?: randomColor()
+                        )
+                    } else Color.Transparent,
+                    Color.Black.copy(alpha = 0.7f)
+                ),
+                startX = 0f,
+                endX = Float.POSITIVE_INFINITY
+            )
+        } else {
+            Brush.verticalGradient(
+                colors = listOf(
+                    Color.Black.copy(alpha = if (rotation == RotationEnum.NONE) 1f else 0.7f),
+                    if (playerData.backgroundProfile?.imageUri.isNullOrEmpty()) {
+                        Color(
+                            playerData.backgroundProfile?.backgroundColor ?: randomColor()
+                        )
+                    } else Color.Transparent,
+                    Color.Black.copy(alpha = if (rotation == RotationEnum.NONE) 1f else 0.7f)
+                ),
+                startY = 0f,
+                endY = Float.POSITIVE_INFINITY
+            )
+        }
+
+        Box(
+            modifier = Modifier
+                .matchParentSize()
+                .background(brush = gradientBrush)
+        )
+
+        val (decreaseAlign, increaseAlign, decModifier, incModifier) = when (rotation) {
+            RotationEnum.NONE -> Quadruple(
+                Alignment.CenterStart, Alignment.CenterEnd,
+                Modifier.fillMaxWidth(0.5f).fillMaxHeight(),
+                Modifier.fillMaxWidth(0.5f).fillMaxHeight()
+            )
+            RotationEnum.INVERTED -> Quadruple(
+                Alignment.CenterEnd, Alignment.CenterStart,
+                Modifier.fillMaxWidth(0.5f).fillMaxHeight(),
+                Modifier.fillMaxWidth(0.5f).fillMaxHeight()
+            )
+            RotationEnum.RIGHT -> Quadruple(
+                Alignment.TopCenter, Alignment.BottomCenter,
+                Modifier.fillMaxWidth().fillMaxHeight(0.5f),
+                Modifier.fillMaxWidth().fillMaxHeight(0.5f)
+            )
+            RotationEnum.LEFT -> Quadruple(
+                Alignment.BottomCenter, Alignment.TopCenter,
+                Modifier.fillMaxWidth().fillMaxHeight(0.5f),
+                Modifier.fillMaxWidth().fillMaxHeight(0.5f)
+            )
+        }
+
+        Box(
+            modifier = decModifier
+                .clickable { onAction(BattleGridActions.OnLifeDecreased(playerData)) }
+                .align(decreaseAlign)
+        )
+
+        Box(
+            modifier = incModifier
+                .clickable { onAction(BattleGridActions.OnLifeIncreased(playerData)) }
+                .align(increaseAlign)
+        )
+
+        val fontSizeScale = if (isVertical) 1.5 else 2.0
+        Text(
+            modifier = Modifier.align(Alignment.Center),
+            text = "${playerData.getCorrectLifeValue(isCmdDamageLinked)}",
+            style = MaterialTheme.typography.displayLarge.copy(
+                fontSize = MaterialTheme.typography.displayLarge.fontSize * fontSizeScale
+            ),
+            color = Color.White
+        )
+
+        if (playerData.counters.any { it.isSelected }) {
+            val counterAlign = if (rotation == RotationEnum.INVERTED) Alignment.TopCenter else Alignment.BottomCenter
+            Row(
                 modifier = Modifier
-                    .rotate(rotation.degrees)
-                    .fillMaxSize()
-                    .clip(
-                        shape = RoundedCornerShape(3)
-                    ),
+                    .padding(8.dp)
+                    .fillMaxWidth()
+                    .horizontalScroll(scrollState)
+                    .align(counterAlign)
             ) {
-                AsyncImage(
-                    modifier = Modifier
-                        .fillMaxSize(),
-                    model = playerData.backgroundProfile?.imageUri,
-                    contentDescription = playerData.backgroundProfile?.cardName,
-                    contentScale = ContentScale.Crop,
-                    alignment = Alignment.Center
-                )
-
-                Box(
-                    modifier = Modifier
-                        .matchParentSize()
-                        .background(
-                            brush = Brush.verticalGradient(
-                                colors = listOf(
-                                    Color.Black.copy(alpha = 1f),
-                                    if (playerData.backgroundProfile?.imageUri.isNullOrEmpty()) {
-                                        Color(
-                                            playerData.backgroundProfile?.backgroundColor
-                                                ?: randomColor()
-                                        )
-                                    } else Color.Transparent,
-                                    Color.Black.copy(alpha = 1f)
-                                ),
-                                startY = 0f,
-                                endY = Float.POSITIVE_INFINITY
-                            )
-                        )
-                )
-
-                Box(
-                    modifier = Modifier
-                        .clickable(
-                            onClick = {
-                                onAction(BattleGridActions.OnLifeDecreased(playerData))
-                            }
-                        )
-                        .fillMaxWidth(0.5f)
-                        .fillMaxHeight()
-                        .align(Alignment.CenterStart),
-                ) {}
-
-                Box(
-                    modifier = Modifier
-                        .clickable(
-                            onClick = {
-                                onAction(BattleGridActions.OnLifeIncreased(playerData))
-                            }
-                        )
-                        .fillMaxWidth(0.5f)
-                        .fillMaxHeight()
-                        .align(Alignment.CenterEnd),
-                ) {}
-
-                Text(
-                    modifier = Modifier.align(
-                        alignment = Alignment.Center
-                    ),
-                    text = "${playerData.getCorrectLifeValue(isCmdDamageLinked)}",
-                    style = MaterialTheme.typography.displayLarge.copy(
-                        fontSize = MaterialTheme.typography.displayLarge.fontSize * 2
-                    ),
-                    color = Color.White
-                )
-
-                if (playerData.counters.any { it.isSelected }) {
-                    Row(
-                        modifier = Modifier
-                            .padding(8.dp)
-                            .fillMaxWidth()
-                            .horizontalScroll(scrollState)
-                            .align(Alignment.BottomCenter)
-                    ) {
-                        playerData.counters.filter { it.isSelected }.forEach { selectCounter ->
-                            CounterPill(
-                                counterData = selectCounter
-                            )
-                        }
-                    }
+                playerData.counters.filter { it.isSelected }.forEach { selectCounter ->
+                    CounterPill(counterData = selectCounter)
                 }
-            }
-        }
-
-        RotationEnum.INVERTED -> {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .clip(
-                        shape = RoundedCornerShape(3)
-                    ),
-            ) {
-                AsyncImage(
-                    model = playerData.backgroundProfile?.imageUri,
-                    contentDescription = playerData.backgroundProfile?.cardName,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .rotate(RotationEnum.INVERTED.degrees),
-                    contentScale = ContentScale.Crop,
-                    alignment = Alignment.Center
-                )
-
-                Box(
-                    modifier = Modifier
-                        .matchParentSize()
-                        .background(
-                            brush = Brush.verticalGradient(
-                                colors = listOf(
-                                    Color.Black.copy(alpha = 0.7f),
-                                    if (playerData.backgroundProfile?.imageUri.isNullOrEmpty()) {
-                                        Color(
-                                            playerData.backgroundProfile?.backgroundColor
-                                                ?: randomColor()
-                                        )
-                                    } else Color.Transparent,
-                                    Color.Black.copy(alpha = 0.7f)
-                                ),
-                                startY = 0f,
-                                endY = Float.POSITIVE_INFINITY
-                            )
-                        )
-                )
-
-                if (playerData.counters.any { it.isSelected }) {
-                    Row(
-                        modifier = Modifier
-                            .padding(8.dp)
-                            .rotate(RotationEnum.INVERTED.degrees)
-                            .fillMaxWidth()
-                            .horizontalScroll(scrollState)
-                            .align(Alignment.TopCenter)
-                    ) {
-                        playerData.counters.filter { it.isSelected }.forEach { selectCounter ->
-                            CounterPill(
-                                counterData = selectCounter
-                            )
-                        }
-                    }
-                }
-
-                Box(
-                    modifier = Modifier
-                        .clickable(
-                            onClick = {
-                                onAction(BattleGridActions.OnLifeDecreased(playerData))
-                            }
-                        )
-                        .fillMaxWidth(0.5f)
-                        .fillMaxHeight()
-                        .align(Alignment.CenterEnd),
-                ) {}
-
-                Box(
-                    modifier = Modifier
-                        .clickable(
-                            onClick = {
-                                onAction(BattleGridActions.OnLifeIncreased(playerData))
-                            }
-                        )
-                        .fillMaxWidth(0.5f)
-                        .fillMaxHeight()
-                        .align(Alignment.CenterStart),
-                ) {}
-
-                Text(
-                    modifier = Modifier
-                        .rotate(rotation.degrees)
-                        .align(
-                            alignment = Alignment.Center
-                        ),
-                    text = "${playerData.getCorrectLifeValue(isCmdDamageLinked)}",
-                    style = MaterialTheme.typography.displayLarge.copy(
-                        fontSize = MaterialTheme.typography.displayLarge.fontSize * 2
-                    ),
-                    color = Color.White
-                )
-            }
-        }
-
-        RotationEnum.RIGHT -> {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .clip(
-                        shape = RoundedCornerShape(5)
-                    ),
-            ) {
-                AsyncImage(
-                    model = playerData.backgroundProfile?.imageUri,
-                    contentDescription = playerData.backgroundProfile?.cardName,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .vertical()
-                        .rotate(rotation.degrees),
-                    alignment = Alignment.TopStart
-                )
-
-                Box(
-                    modifier = Modifier
-                        .matchParentSize()
-                        .background(
-                            brush = Brush.horizontalGradient(
-                                colors = listOf(
-                                    Color.Black.copy(alpha = 0.7f),
-                                    if (playerData.backgroundProfile?.imageUri.isNullOrEmpty()) {
-                                        Color(
-                                            playerData.backgroundProfile?.backgroundColor
-                                                ?: randomColor()
-                                        )
-                                    } else Color.Transparent,
-                                    Color.Black.copy(alpha = 0.7f)
-                                ),
-                                startX = 0f,
-                                endX = Float.POSITIVE_INFINITY
-                            )
-                        )
-                )
-
-                Box(
-                    modifier = Modifier
-                        .clickable(
-                            onClick = {
-                                onAction(BattleGridActions.OnLifeDecreased(playerData))
-                            }
-                        )
-                        .fillMaxWidth()
-                        .fillMaxHeight(0.5f)
-                        .align(Alignment.TopCenter),
-                ) {}
-
-                Box(
-                    modifier = Modifier
-                        .clickable(
-                            onClick = {
-                                onAction(BattleGridActions.OnLifeIncreased(playerData))
-                            }
-                        )
-                        .fillMaxWidth()
-                        .fillMaxHeight(0.5f)
-                        .align(Alignment.BottomCenter),
-                ) {}
-
-                Text(
-                    modifier = Modifier
-                        .vertical()
-                        .rotate(rotation.degrees)
-                        .align(Alignment.Center),
-                    text = "${playerData.getCorrectLifeValue(isCmdDamageLinked)}",
-                    style = MaterialTheme.typography.displayLarge.copy(
-                        fontSize = MaterialTheme.typography.displayLarge.fontSize * 1.5
-                    ),
-                    color = Color.White
-                )
-
-            }
-        }
-
-        RotationEnum.LEFT -> {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .clip(
-                        shape = RoundedCornerShape(5)
-                    ),
-            ) {
-                AsyncImage(
-                    model = playerData.backgroundProfile?.imageUri,
-                    contentDescription = playerData.backgroundProfile?.cardName,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .vertical()
-                        .rotate(rotation.degrees),
-                    alignment = Alignment.TopStart
-                )
-
-                Box(
-                    modifier = Modifier
-                        .matchParentSize()
-                        .background(
-                            brush = Brush.horizontalGradient(
-                                colors = listOf(
-                                    Color.Black.copy(alpha = 0.7f),
-                                    if (playerData.backgroundProfile?.imageUri.isNullOrEmpty()) {
-                                        Color(
-                                            playerData.backgroundProfile?.backgroundColor
-                                                ?: randomColor()
-                                        )
-                                    } else Color.Transparent,
-                                    Color.Black.copy(alpha = 0.7f)
-                                ),
-                                startX = 0f,
-                                endX = Float.POSITIVE_INFINITY
-                            )
-                        )
-                )
-
-                Box(
-                    modifier = Modifier
-                        .clickable(
-                            onClick = {
-                                onAction(BattleGridActions.OnLifeDecreased(playerData))
-                            }
-                        )
-                        .fillMaxWidth()
-                        .fillMaxHeight(0.5f)
-                        .align(Alignment.BottomCenter),
-                ) {}
-
-                Box(
-                    modifier = Modifier
-                        .clickable(
-                            onClick = {
-                                onAction(BattleGridActions.OnLifeIncreased(playerData))
-                            }
-                        )
-                        .fillMaxWidth()
-                        .fillMaxHeight(0.5f)
-                        .align(Alignment.TopCenter),
-                ) {}
-
-                Text(
-                    modifier = Modifier
-                        .vertical()
-                        .rotate(rotation.degrees)
-                        .align(Alignment.Center),
-                    text = "${playerData.getCorrectLifeValue(isCmdDamageLinked)}",
-                    style = MaterialTheme.typography.displayLarge.copy(
-                        fontSize = MaterialTheme.typography.displayLarge.fontSize * 1.5
-                    ),
-                    color = Color.White
-                )
             }
         }
     }
 }
+
+private data class Quadruple<A, B, C, D>(
+    val first: A,
+    val second: B,
+    val third: C,
+    val fourth: D
+)
