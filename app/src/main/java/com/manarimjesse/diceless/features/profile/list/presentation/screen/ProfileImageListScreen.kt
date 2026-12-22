@@ -42,7 +42,6 @@ import com.manarimjesse.diceless.app.navigation.RESULT_CARD_SELECTED
 import com.manarimjesse.diceless.app.navigation.RESULT_PLAYER_USED
 import com.manarimjesse.diceless.app.navigation.ResultStore
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProfileImageListScreen(
     resultStore: ResultStore,

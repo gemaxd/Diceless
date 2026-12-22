@@ -2,6 +2,7 @@ package com.manarimjesse.diceless.features.battlegrid.viewmodel
 
 import android.util.Log
 import androidx.lifecycle.viewModelScope
+import com.manarimjesse.diceless.core.utils.DefaultPlayers
 import com.manarimjesse.diceless.core.utils.prepareCommanderDamage
 import com.manarimjesse.diceless.core.viewmodel.BaseViewModel
 import com.manarimjesse.diceless.data.repository.SettingsRepository
@@ -61,6 +62,7 @@ class BattleGridViewModel @Inject constructor(
     private val lifeChangeEvents = MutableSharedFlow<LifeChangeEvent>(extraBufferCapacity = 100)
     private val pendingLifeChanges = mutableMapOf<String, PendingLifeChange>()
     private var lifeObserverStarted = false
+    private var isInitialized = false
 
     override val initialState: BattleGridState
         get() = BattleGridState()
@@ -157,14 +159,49 @@ class BattleGridViewModel @Inject constructor(
     // ---------------------------------------------------------------------------------------------
 
     private fun onInitData() {
+        if (isInitialized) {
+            Log.d(
+                "BACKGROUND_DEBUG",
+                "ON_INIT: ViewModel já inicializado. Ignorando nova inicialização."
+            )
+            return
+        }
+
+        isInitialized = true
+
+        Log.d("BACKGROUND_DEBUG", "ON_INIT: primeira inicialização")
         loadSettingsFromPrefs()
         viewModelScope.launch {
-            val players = getAllPlayersUseCase()
+            var players = getAllPlayersUseCase()
+
+            Log.d(
+                "BACKGROUND_DEBUG",
+                "ON_INIT: jogadores carregados = ${
+                    players.map { "${it.playerPosition}:${it.backgroundProfile?.cardName}" }
+                }"
+            )
+
+            if (players.isEmpty()) {
+                players = DefaultPlayers.create()
+                for (p in players) {
+                    insertPlayerWithBackgroundUseCase(p, p.backgroundProfile ?: BackgroundProfileData())
+                }
+            }
             _matchState.value = _matchState.value.copy(players = players)
 
             val currentOpenMatch = fetchCurrentOpenMatchUseCase()
-            if (currentOpenMatch == null) {
-                registerNewMatch()
+
+            Log.d(
+                "BACKGROUND_DEBUG",
+                "ON_INIT: partida do banco = ${
+                    currentOpenMatch?.players?.map {
+                        "${it.playerPosition}:${it.backgroundProfile?.cardName}"
+                    }
+                }"
+            )
+
+            if (currentOpenMatch == null || currentOpenMatch.players.isEmpty()) {
+                registerNewMatch(players)
             } else {
                 val currentMatch = _matchState.value.matchData.copy(
                     id = currentOpenMatch.id,
@@ -172,17 +209,18 @@ class BattleGridViewModel @Inject constructor(
                     gameScheme = currentOpenMatch.gameScheme,
                     createdAt = currentOpenMatch.createdAt
                 )
+                Log.d("BACKGROUND_DEBUG", "ON_INIT: publicando partida do banco")
                 _matchState.value = _matchState.value.copy(matchData = currentMatch)
             }
         }
     }
 
-    private fun registerNewMatch() {
+    private fun registerNewMatch(availablePlayers: List<PlayerData> = _matchState.value.players) {
         viewModelScope.launch {
             val currentMatchData = _matchState.value.matchData
-            val playersList = _matchState.value.players.take(
+            val playersList = availablePlayers.take(
                 currentMatchData.gameScheme.schemeEnum.numbersOfPlayers
-            )
+            ).ifEmpty { DefaultPlayers.create().take(currentMatchData.gameScheme.schemeEnum.numbersOfPlayers) }
 
             val resetPlayers = playersList.map { player ->
                 player.copy(
@@ -206,7 +244,10 @@ class BattleGridViewModel @Inject constructor(
 
             val currentMatchId = registerMatchUseCase(newMatchData)
             val updatedMatch = newMatchData.copy(id = currentMatchId)
-            _matchState.value = _matchState.value.copy(matchData = updatedMatch)
+            _matchState.value = _matchState.value.copy(
+                players = availablePlayers,
+                matchData = updatedMatch
+            )
         }
     }
 
@@ -306,49 +347,74 @@ class BattleGridViewModel @Inject constructor(
     }
 
     private fun updatePlayerBackground(player: PlayerData, card: BackgroundProfileData) {
-        viewModelScope.launch {
-            val currentState = _matchState.value
-            val numberOfPlayers = currentState.matchData.gameScheme.schemeEnum.numbersOfPlayers
+        Log.d(
+            "BACKGROUND_DEBUG",
+            "Atualizando: player=${player.name}, " +
+                    "position=${player.playerPosition}, " +
+                    "card=${card.cardName}, uri=${card.imageUri}"
+        )
 
-            val baseUpdatedPlayers = currentState.matchData.players.map {
-                if (it.playerPosition == player.playerPosition) {
-                    it.copy(backgroundProfile = card)
-                } else {
-                    it
-                }
+        val currentState = _matchState.value
+        val numberOfPlayers = currentState.matchData.gameScheme.schemeEnum.numbersOfPlayers
+
+        var currentPlayers = currentState.matchData.players
+        if (currentPlayers.isEmpty()) {
+            currentPlayers = currentState.players.take(numberOfPlayers)
+        }
+
+        val baseUpdatedPlayers = currentPlayers.map {
+            if (it.playerPosition == player.playerPosition || it.name == player.name) {
+                it.copy(backgroundProfile = card)
+            } else {
+                it
             }
+        }
 
-            val updatedPlayers = baseUpdatedPlayers.map { p ->
-                p.copy(
-                    commanderDamageReceived = prepareCommanderDamage(
-                        player = p,
-                        players = baseUpdatedPlayers,
-                        numberOfPlayers = numberOfPlayers
-                    )
+        val updatedPlayers = baseUpdatedPlayers.map { p ->
+            p.copy(
+                commanderDamageReceived = prepareCommanderDamage(
+                    player = p,
+                    players = baseUpdatedPlayers,
+                    numberOfPlayers = numberOfPlayers
                 )
-            }
-
-            val updatedReferencePlayers = currentState.players.map {
-                if (it.playerPosition == player.playerPosition) {
-                    it.copy(backgroundProfile = card)
-                } else {
-                    it
-                }
-            }
-
-            val updatedReferencePlayer = updatedReferencePlayers.first {
-                player.playerPosition.name == it.playerPosition.name
-            }
-
-            insertPlayerWithBackgroundUseCase(updatedReferencePlayer, card)
-
-            val updatedMatch = currentState.matchData.copy(players = updatedPlayers)
-            updateMatchUseCase(updatedMatch)
-
-            _matchState.value = currentState.copy(
-                matchData = updatedMatch,
-                players = updatedReferencePlayers
             )
+        }
+
+        val updatedReferencePlayers = currentState.players.map {
+            if (it.playerPosition == player.playerPosition || it.name == player.name) {
+                it.copy(backgroundProfile = card)
+            } else {
+                it
+            }
+        }
+
+        val updatedReferencePlayer = updatedReferencePlayers.firstOrNull {
+            player.playerPosition.name == it.playerPosition.name || player.name == it.name
+        } ?: player.copy(backgroundProfile = card)
+
+        val updatedMatch = currentState.matchData.copy(players = updatedPlayers)
+
+        // 1. Update UI state immediately for real-time rendering
+        _matchState.value = currentState.copy(
+            matchData = updatedMatch,
+            players = updatedReferencePlayers
+        )
+
+        Log.d(
+            "BACKGROUND_DEBUG",
+            "Estado atualizado: ${
+                _matchState.value.matchData.players.map {
+                    "${it.playerPosition}: ${it.backgroundProfile?.cardName}"
+                }
+            }"
+        )
+
+        // 2. Persist to database in background
+        viewModelScope.launch {
+            Log.d("BACKGROUND_DEBUG", "PERSIST: iniciando ${card.cardName}")
+            insertPlayerWithBackgroundUseCase(updatedReferencePlayer, card)
+            updateMatchUseCase(updatedMatch)
+            Log.d("BACKGROUND_DEBUG", "PERSIST: concluída ${card.cardName}")
         }
     }
 

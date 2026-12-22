@@ -59,7 +59,7 @@ enum class CounterIconType {
 
 fun getDefaultCounterData() =
     mutableStateListOf(
-        CounterData(id = "first", iconType = CounterIconType.ACCOUNT_BOX, toggleValue = true, value = 1, isSelected = true),
+        CounterData(id = "first", iconType = CounterIconType.ACCOUNT_BOX, toggleValue = true, isSelected = true),
         CounterData(id = "second", iconType = CounterIconType.ADD, value = 1),
         CounterData(id = "third", iconType = CounterIconType.ACCOUNT_CIRCLE, toggleValue = true, value = 1),
         CounterData(id = "forth", iconType = CounterIconType.CALL, value = 1),

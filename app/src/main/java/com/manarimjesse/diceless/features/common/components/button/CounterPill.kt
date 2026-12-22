@@ -22,11 +22,21 @@ import com.manarimjesse.diceless.domain.model.CounterIconType
 import com.manarimjesse.diceless.domain.model.toImageVector
 
 @Composable
-fun CounterPill(counterData: CounterData){
+fun CounterPill(
+    counterData: CounterData,
+    onClick: () -> Unit = {}
+) {
+    val isActive = (counterData.toggleValue == true) || ((counterData.value ?: 0) > 0)
+
+    val containerAlpha = if (isActive) 0.5f else 0.15f
+    val contentAlpha = if (isActive) 1.0f else 0.5f
+    val contentColor = if (isActive) Color.White else Color.Gray
+
     Card(
+        onClick = onClick,
         modifier = Modifier.padding(8.dp),
         colors = CardDefaults.cardColors(
-            containerColor = Color.Gray.copy(alpha = 0.15f)
+            containerColor = Color.Gray.copy(alpha = containerAlpha)
         )
     ) {
         Row (
@@ -40,7 +50,7 @@ fun CounterPill(counterData: CounterData){
                     .size(18.dp),
                 contentDescription = null,
                 imageVector = counterData.iconType.toImageVector(),
-                tint = Color.Gray.copy(alpha = 0.5f)
+                tint = contentColor.copy(alpha = contentAlpha)
             )
 
             Spacer(modifier = Modifier.padding(2.dp))
@@ -49,9 +59,9 @@ fun CounterPill(counterData: CounterData){
                 if (value > 0){
                     Text(
                         text = value.toString(),
-                        fontWeight = FontWeight.Normal,
+                        fontWeight = if (isActive) FontWeight.Bold else FontWeight.Normal,
                         fontSize = 18.sp,
-                        color = Color.Gray
+                        color = contentColor.copy(alpha = contentAlpha)
                     )
                 }
             }
@@ -67,6 +77,18 @@ fun CounterPillPreview(){
             iconType = CounterIconType.BUILD,
             id = "",
             value = 2
+        )
+    )
+}
+
+@Preview(showBackground = true)
+@Composable
+fun CounterPillInactivePreview(){
+    CounterPill(
+        counterData = CounterData(
+            iconType = CounterIconType.BUILD,
+            id = "",
+            value = 0
         )
     )
 }
