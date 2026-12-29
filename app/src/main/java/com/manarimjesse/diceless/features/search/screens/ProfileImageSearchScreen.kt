@@ -17,16 +17,21 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -64,6 +69,7 @@ import com.manarimjesse.diceless.features.search.mvi.ProfileImageSearchListState
 import com.manarimjesse.diceless.features.search.mvi.ProfileImageSearchListStatus
 import com.manarimjesse.diceless.features.search.viewmodel.ProfileImageSearchViewModel
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProfileImageSearchScreen(
     resultStore: ResultStore,
@@ -71,12 +77,16 @@ fun ProfileImageSearchScreen(
     playerData: PlayerData
 ) {
     val listState by viewModel.uiState.collectAsStateWithLifecycle()
+    val navigator = LocalNavigator.current
 
     ProfileImageSearchContent(
         resultStore = resultStore,
         listState = listState,
         onUiEvent = viewModel::onAction,
-        playerData = playerData
+        playerData = playerData,
+        onBackClick = {
+            navigator.pop()
+        }
     )
 }
 
@@ -85,7 +95,8 @@ private fun ProfileImageSearchContent(
     resultStore: ResultStore,
     listState: ProfileImageSearchListState,
     onUiEvent: (ProfileImageSearchActions) -> Unit,
-    playerData: PlayerData
+    playerData: PlayerData,
+    onBackClick: () -> Unit
 ) {
     var searchQuery by remember { mutableStateOf("") }
 
@@ -93,7 +104,27 @@ private fun ProfileImageSearchContent(
         onUiEvent(ProfileImageSearchActions.OnSearchQueryChanged(searchQuery))
     }
 
-    Scaffold { paddingValues ->
+    Scaffold(
+        topBar = {
+            Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 12.dp)) {
+                IconButton(
+                    onClick = {
+                        if (listState.isFocusedSearch) {
+                            onUiEvent(ProfileImageSearchActions.OnSearchQueryChanged(searchQuery))
+                        } else {
+                            onBackClick.invoke()
+                        }
+                    }
+                ) {
+                    Icon(
+                        modifier = Modifier.size(36.dp),
+                        imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+                        contentDescription = "Back"
+                    )
+                }
+            }
+        }
+    ) { paddingValues ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -218,8 +249,7 @@ private fun ProfileImageSearchSuccessState(
     Box(modifier = modifier) {
         LazyColumn(
             modifier = Modifier
-                .fillMaxSize()
-                .padding(top = 45.dp),
+                .fillMaxSize(),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             itemsIndexed(
@@ -414,7 +444,8 @@ fun PreviewProfileImageSearchContent() {
             playerData = PlayerData(
                 playerPosition = PositionEnum.PLAYER_ONE,
                 name = "Teste"
-            )
+            ),
+            onBackClick = {}
         )
     }
 }
@@ -432,7 +463,8 @@ fun PreviewProfileImageSearchContentLoading() {
             playerData = PlayerData(
                 playerPosition = PositionEnum.PLAYER_ONE,
                 name = "Teste"
-            )
+            ),
+            onBackClick = {}
         )
     }
 }
@@ -451,7 +483,8 @@ fun PreviewProfileImageSearchContentError() {
             playerData = PlayerData(
                 playerPosition = PositionEnum.PLAYER_ONE,
                 name = "Teste"
-            )
+            ),
+            onBackClick = {}
         )
     }
 }
