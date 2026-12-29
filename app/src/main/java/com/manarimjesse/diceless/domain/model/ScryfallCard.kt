@@ -17,7 +17,7 @@ data class ScryfallCard(
     val cardFaces: List<CardFace>?,
 
     @SerializedName("artist")
-    val artistName: String? = "",
+    val artistName: String? = null,
 
     @SerializedName("prints_search_uri")
     val printsSearchUri: String = ""

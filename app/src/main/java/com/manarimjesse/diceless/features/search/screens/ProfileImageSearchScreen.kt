@@ -2,6 +2,7 @@ package com.manarimjesse.diceless.features.search.screens
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -11,6 +12,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -20,19 +22,21 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -55,21 +59,24 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import com.manarimjesse.diceless.app.navigation.LocalNavigator
+import com.manarimjesse.diceless.app.navigation.Navigator
 import com.manarimjesse.diceless.app.navigation.RESULT_CARD_SELECTED
 import com.manarimjesse.diceless.app.navigation.RESULT_PLAYER_USED
 import com.manarimjesse.diceless.app.navigation.ResultStore
+import com.manarimjesse.diceless.core.designsystem.text.DiceLessTextStyle.TitleText
+import com.manarimjesse.diceless.domain.model.ImageUris
 import com.manarimjesse.diceless.domain.model.PlayerData
 import com.manarimjesse.diceless.domain.model.ScryfallCard
 import com.manarimjesse.diceless.domain.model.enums.PositionEnum
 import com.manarimjesse.diceless.domain.model.getBestImageUrl
 import com.manarimjesse.diceless.domain.model.toBackgroundProfile
 import com.manarimjesse.diceless.features.common.theme.DicelessTheme
+import com.manarimjesse.diceless.features.common.theme.Typography
 import com.manarimjesse.diceless.features.search.mvi.ProfileImageSearchActions
 import com.manarimjesse.diceless.features.search.mvi.ProfileImageSearchListState
 import com.manarimjesse.diceless.features.search.mvi.ProfileImageSearchListStatus
 import com.manarimjesse.diceless.features.search.viewmodel.ProfileImageSearchViewModel
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProfileImageSearchScreen(
     resultStore: ResultStore,
@@ -105,8 +112,14 @@ private fun ProfileImageSearchContent(
     }
 
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
-            Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 12.dp)) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 24.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
                 IconButton(
                     onClick = {
                         if (listState.isFocusedSearch) {
@@ -122,6 +135,14 @@ private fun ProfileImageSearchContent(
                         contentDescription = "Back"
                     )
                 }
+
+                Text(
+                    modifier = Modifier.padding(start = 24.dp),
+                    text = "Procure uma imagem",
+                    style = Typography.titleLarge.copy(
+                        fontWeight = FontWeight.SemiBold
+                    )
+                )
             }
         }
     ) { paddingValues ->
@@ -131,6 +152,39 @@ private fun ProfileImageSearchContent(
                 .background(MaterialTheme.colorScheme.background)
                 .padding(paddingValues)
         ) {
+            ProfileImageSearchTextField(
+                searchQuery = searchQuery,
+                onQueryChanged = { query ->
+                    searchQuery = query
+                    onUiEvent(ProfileImageSearchActions.OnSearchQueryChanged(query))
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 24.dp, vertical = 8.dp)
+            )
+
+            if (listState.listStatus == ProfileImageSearchListStatus.Success && listState.cards.isNotEmpty()) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 36.dp, vertical = 16.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "Resultados",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onBackground
+                    )
+                    Text(
+                        text = "${listState.cards.size} imagens",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+
             Box(
                 modifier = Modifier
                     .weight(1f)
@@ -144,17 +198,6 @@ private fun ProfileImageSearchContent(
                     modifier = Modifier.fillMaxSize()
                 )
             }
-
-            ProfileImageSearchTextField(
-                searchQuery = searchQuery,
-                onQueryChanged = { query ->
-                    searchQuery = query
-                    onUiEvent(ProfileImageSearchActions.OnSearchQueryChanged(query))
-                },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(all = 24.dp)
-            )
         }
     }
 }
@@ -274,8 +317,8 @@ private fun ProfileImageSearchSuccessState(
                     brush = Brush.verticalGradient(
                         colorStops = arrayOf(
                             0f to MaterialTheme.colorScheme.background,
-                            0.2f to Color.Transparent,
-                            0.8f to Color.Transparent,
+                            0.1f to Color.Transparent,
+                            0.9f to Color.Transparent,
                             1.0f to MaterialTheme.colorScheme.background
                         ),
                         startY = 0f,
@@ -308,8 +351,14 @@ private fun ProfileImageCardItem(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 36.dp)
+                    .padding(horizontal = 24.dp)
                     .clip(RoundedCornerShape(16.dp))
+                    .border(
+                        width = 1.dp,
+                        color = MaterialTheme.colorScheme.surfaceDim,
+                        shape = RoundedCornerShape(16.dp)
+                    ),
+                contentAlignment = Alignment.BottomCenter
             ) {
                 AsyncImage(
                     model = imageUrl,
@@ -326,66 +375,54 @@ private fun ProfileImageCardItem(
                 )
 
                 // Gradient overlay over card image
-                Box(
+                Column(
                     modifier = Modifier
-                        .matchParentSize()
                         .background(
-                            brush = Brush.verticalGradient(
-                                colors = listOf(
-                                    Color.Black.copy(alpha = 0.7f),
-                                    Color.Transparent,
-                                    Color.Black.copy(alpha = 0.7f)
-                                ),
-                                startY = 0f,
-                                endY = Float.POSITIVE_INFINITY
-                            )
+                            color = MaterialTheme.colorScheme.surface
                         )
-                )
-
-                Text(
-                    text = card.name,
-                    color = Color.White,
-                    style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier
-                        .align(Alignment.TopStart)
-                        .padding(all = 12.dp)
-                )
-
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .align(Alignment.BottomCenter)
-                        .padding(all = 12.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+                        .padding(horizontal = 16.dp, vertical = 8.dp)
                 ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Edit,
-                            contentDescription = "Artist Icon",
-                            tint = Color.White,
-                            modifier = Modifier.size(16.dp)
-                        )
-                        Spacer(modifier = Modifier.size(4.dp))
+                    Row {
+                        //nome da carta
                         Text(
-                            text = card.artistName ?: "Unknown artist",
-                            color = Color.White,
-                            style = MaterialTheme.typography.bodyMedium
+                            text = card.name,
+                            style = TitleText,
                         )
                     }
 
-                    if (!isFocusedSearch) {
-                        Button(
-                            onClick = {
-                                onUiEvent(ProfileImageSearchActions.OnLoadAllPrints(card.printsSearchUri))
-                            }
-                        ) {
-                            Text(
-                                text = "View all prints",
-                                color = MaterialTheme.colorScheme.onPrimary
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ){
+                        //nome do artista
+                        Row {
+                            Icon(
+                                imageVector = Icons.Default.Edit,
+                                contentDescription = "Artist Icon",
+                                modifier = Modifier.size(16.dp)
                             )
+                            Spacer(modifier = Modifier.size(4.dp))
+                            Text(
+                                text = card.artistName ?: "Unknown artist",
+                                style = MaterialTheme.typography.bodyMedium
+                            )
+                        }
+                        //ação
+                        if (!isFocusedSearch) {
+                            TextButton (
+                                shape = RoundedCornerShape(10.dp),
+                                onClick = {
+                                    onUiEvent(ProfileImageSearchActions.OnLoadAllPrints(card.printsSearchUri))
+                                }
+                            ) {
+                                Text(
+                                    text = "Mais impressões",
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                            }
                         }
                     }
                 }
@@ -417,18 +454,29 @@ private fun ProfileImageSearchTextField(
         modifier = modifier,
         value = searchQuery,
         onValueChange = onQueryChanged,
-        label = { Text("Nome do card") },
+        placeholder = { Text("Nome do card") },
+        leadingIcon = {
+            Icon(
+                imageVector = Icons.Default.Search,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        },
+        singleLine = true,
+        shape = RoundedCornerShape(12.dp),
         colors = TextFieldDefaults.colors(
+            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+            focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+            unfocusedIndicatorColor = Color.Transparent,
+            focusedIndicatorColor = Color.Transparent,
             unfocusedPlaceholderColor = MaterialTheme.colorScheme.onSurfaceVariant,
             focusedTextColor = MaterialTheme.colorScheme.onSurface,
             unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
-            focusedPlaceholderColor = MaterialTheme.colorScheme.primary,
-            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-            focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant
+            focusedPlaceholderColor = MaterialTheme.colorScheme.primary
         ),
         textStyle = TextStyle(
-            fontSize = 24.sp,
-            fontWeight = FontWeight.Bold
+            fontSize = 16.sp,
+            fontWeight = FontWeight.Medium
         )
     )
 }
@@ -437,16 +485,20 @@ private fun ProfileImageSearchTextField(
 @Composable
 fun PreviewProfileImageSearchContent() {
     DicelessTheme(darkTheme = false) {
-        ProfileImageSearchContent(
-            resultStore = ResultStore(),
-            listState = ProfileImageSearchListState(),
-            onUiEvent = {},
-            playerData = PlayerData(
-                playerPosition = PositionEnum.PLAYER_ONE,
-                name = "Teste"
-            ),
-            onBackClick = {}
-        )
+        CompositionLocalProvider(
+            LocalNavigator provides Navigator(mutableListOf())
+        ) {
+            ProfileImageSearchContent(
+                resultStore = ResultStore(),
+                listState = ProfileImageSearchListState(),
+                onUiEvent = {},
+                playerData = PlayerData(
+                    playerPosition = PositionEnum.PLAYER_ONE,
+                    name = "Teste"
+                ),
+                onBackClick = {}
+            )
+        }
     }
 }
 
@@ -454,18 +506,22 @@ fun PreviewProfileImageSearchContent() {
 @Composable
 fun PreviewProfileImageSearchContentLoading() {
     DicelessTheme(darkTheme = false) {
-        ProfileImageSearchContent(
-            resultStore = ResultStore(),
-            listState = ProfileImageSearchListState(
-                listStatus = ProfileImageSearchListStatus.Loading
-            ),
-            onUiEvent = {},
-            playerData = PlayerData(
-                playerPosition = PositionEnum.PLAYER_ONE,
-                name = "Teste"
-            ),
-            onBackClick = {}
-        )
+        CompositionLocalProvider(
+            LocalNavigator provides Navigator(mutableListOf())
+        ) {
+            ProfileImageSearchContent(
+                resultStore = ResultStore(),
+                listState = ProfileImageSearchListState(
+                    listStatus = ProfileImageSearchListStatus.Loading
+                ),
+                onUiEvent = {},
+                playerData = PlayerData(
+                    playerPosition = PositionEnum.PLAYER_ONE,
+                    name = "Teste"
+                ),
+                onBackClick = {}
+            )
+        }
     }
 }
 
@@ -473,18 +529,56 @@ fun PreviewProfileImageSearchContentLoading() {
 @Composable
 fun PreviewProfileImageSearchContentError() {
     DicelessTheme(darkTheme = true) {
-        ProfileImageSearchContent(
-            resultStore = ResultStore(),
-            listState = ProfileImageSearchListState(
-                listStatus = ProfileImageSearchListStatus.Error,
-                message = "Erro ao buscar imagem"
-            ),
-            onUiEvent = {},
-            playerData = PlayerData(
-                playerPosition = PositionEnum.PLAYER_ONE,
-                name = "Teste"
-            ),
-            onBackClick = {}
-        )
+        CompositionLocalProvider(
+            LocalNavigator provides Navigator(mutableListOf())
+        ) {
+            ProfileImageSearchContent(
+                resultStore = ResultStore(),
+                listState = ProfileImageSearchListState(
+                    listStatus = ProfileImageSearchListStatus.Error,
+                    message = "Erro ao buscar imagem"
+                ),
+                onUiEvent = {},
+                playerData = PlayerData(
+                    playerPosition = PositionEnum.PLAYER_ONE,
+                    name = "Teste"
+                ),
+                onBackClick = {}
+            )
+        }
+    }
+}
+
+@Preview(name = "Loading Light", uiMode = UI_MODE_NIGHT_NO, showBackground = true)
+@Composable
+private fun PreviewProfileImageCardItem(){
+    DicelessTheme {
+        CompositionLocalProvider(
+            LocalNavigator provides Navigator(mutableListOf())
+        ) {
+            ProfileImageCardItem(
+                resultStore = ResultStore(),
+                playerData = PlayerData(
+                    playerPosition = PositionEnum.PLAYER_ONE,
+                    name = "Teste"
+                ),
+                card = ScryfallCard(
+                    name = "Teste name",
+                    cardId = "1",
+                    artistName = "Jessé Manarim",
+                    imageUris = ImageUris(
+                        artCrop = "teste",
+                        small = "",
+                        normal = "",
+                        large = "",
+                        png = "",
+                        borderCrop = "",
+                    ),
+                    cardFaces = emptyList()
+                ),
+                onUiEvent = {},
+                isFocusedSearch = false
+            )
+        }
     }
 }
