@@ -26,6 +26,7 @@ data class CounterData(
     var isCritical: Boolean = false
 ){
     fun isToggle() = this.toggleValue != null
+    fun hasSomeValue() = this.value?.let { it > 1 } ?: false
 }
 
 fun CounterIconType.toImageVector(): ImageVector =

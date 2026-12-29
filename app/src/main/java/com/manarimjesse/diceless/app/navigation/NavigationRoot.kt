@@ -17,7 +17,7 @@ import com.manarimjesse.diceless.features.battlegrid.presentation.BattleGridScre
 import com.manarimjesse.diceless.features.history.ui.HistoryDetailScreen
 import com.manarimjesse.diceless.features.history.ui.HistoryScreen
 import com.manarimjesse.diceless.features.profile.list.presentation.screen.ProfileImageListScreen
-import com.manarimjesse.diceless.features.profile.search.screens.ProfileImageSearchScreen
+import com.manarimjesse.diceless.features.search.screens.ProfileImageSearchScreen
 import com.manarimjesse.diceless.features.startarea.presentation.StartingAreaScreen
 import kotlinx.serialization.modules.SerializersModule
 import kotlinx.serialization.modules.polymorphic

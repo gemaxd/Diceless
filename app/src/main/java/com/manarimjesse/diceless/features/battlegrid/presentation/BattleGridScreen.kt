@@ -75,19 +75,19 @@ fun BattleGridScreen(
 
     val onUiEvent = viewmodel::onAction
 
-    LaunchedEffect(resultStore) {
-        val card = resultStore.getResult<BackgroundProfileData>(RESULT_CARD_SELECTED)
-        val playerData = resultStore.getResult<PlayerData>(RESULT_PLAYER_USED)
+    val card = resultStore.getResult<BackgroundProfileData>(RESULT_CARD_SELECTED)
+    val playerData = resultStore.getResult<PlayerData>(RESULT_PLAYER_USED)
 
-        playerData?.let { player ->
-            card?.let { selectedCard ->
-                onUiEvent(
-                    BattleGridActions.OnBackgroundSelected(
-                        player = player,
-                        card = selectedCard
-                    )
+    LaunchedEffect(card, playerData) {
+        if (playerData != null && card != null) {
+            onUiEvent(
+                BattleGridActions.OnBackgroundSelected(
+                    player = playerData,
+                    card = card
                 )
-            }
+            )
+            resultStore.removeResult(RESULT_CARD_SELECTED)
+            resultStore.removeResult(RESULT_PLAYER_USED)
         }
     }
 

@@ -53,7 +53,9 @@ fun CounterPill(
                 tint = contentColor.copy(alpha = contentAlpha)
             )
 
-            Spacer(modifier = Modifier.padding(2.dp))
+            if (counterData.isToggle().not() && counterData.hasSomeValue()){
+                Spacer(modifier = Modifier.padding(2.dp))
+            }
 
             counterData.value?.let { value ->
                 if (value > 0){
@@ -84,6 +86,18 @@ fun CounterPillPreview(){
 @Preview(showBackground = true)
 @Composable
 fun CounterPillInactivePreview(){
+    CounterPill(
+        counterData = CounterData(
+            iconType = CounterIconType.BUILD,
+            id = "",
+            toggleValue = false
+        )
+    )
+}
+
+@Preview(showBackground = true)
+@Composable
+fun CounterPillInactiveValuePreview(){
     CounterPill(
         counterData = CounterData(
             iconType = CounterIconType.BUILD,
