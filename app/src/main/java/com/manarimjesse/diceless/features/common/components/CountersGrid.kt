@@ -30,7 +30,7 @@ import com.manarimjesse.diceless.domain.model.enums.RotationEnum
 import com.manarimjesse.diceless.core.extensions.vertical
 import com.manarimjesse.diceless.domain.model.CounterData
 import com.manarimjesse.diceless.domain.model.PlayerData
-import com.manarimjesse.diceless.domain.model.toImageVector
+import com.manarimjesse.diceless.domain.model.CounterIcon
 import com.manarimjesse.diceless.presentation.battlegrid.components.button.CounterControlButton
 import com.manarimjesse.diceless.features.battlegrid.mvi.BattleGridActions
 import com.manarimjesse.diceless.app.navigation.LocalNavigator
@@ -568,10 +568,9 @@ fun VerticalCounterContent(
                 .rotate(rotationEnum.degrees),
             onClick = onClick
         ) {
-            Icon(
+            CounterIcon(
+                iconType = counter.iconType,
                 modifier = Modifier.size(24.dp),
-                contentDescription = counter.id,
-                imageVector = counter.iconType.toImageVector(),
                 tint = if (counter.isSelected) Color.Black else Color.Gray
             )
         }
@@ -591,10 +590,9 @@ fun CounterContent(
             .padding(8.dp),
         onClick = onClick
     ) {
-        Icon(
+        CounterIcon(
+            iconType = counter.iconType,
             modifier = Modifier.size(24.dp),
-            contentDescription = counter.id,
-            imageVector = counter.iconType.toImageVector(),
             tint = if (counter.isSelected) Color.Black else Color.Gray
         )
     }

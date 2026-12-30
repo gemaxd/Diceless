@@ -28,11 +28,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
+import com.manarimjesse.diceless.R
 import com.manarimjesse.diceless.core.extensions.toFormattedDate
 import com.manarimjesse.diceless.domain.model.MatchData
 
@@ -41,6 +43,13 @@ fun MatchHistoryHeader(
     modifier: Modifier = Modifier,
     matchData: MatchData
 ) {
+    val playerLabel = if (matchData.players.size == 1) {
+        stringResource(R.string.history_info_players_singular)
+    } else {
+        stringResource(R.string.history_info_players_plural)
+    }
+    val startingLifeSuffix = stringResource(R.string.history_info_starting_life_suffix)
+
     Card(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(24.dp),
@@ -71,7 +80,7 @@ fun MatchHistoryHeader(
                     )
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
-                        text = "${matchData.players.size} ${if (matchData.players.size == 1) "Jogador" else "Jogadores"} • ${matchData.startingLife} Vida Inicial",
+                        text = "${matchData.players.size} $playerLabel • ${matchData.startingLife} $startingLifeSuffix",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -100,7 +109,7 @@ fun MatchHistoryHeader(
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
-                            text = if (matchData.finishedAt == null) "EM ANDAMENTO" else "FINALIZADA",
+                            text = if (matchData.finishedAt == null) stringResource(R.string.history_badge_in_progress) else stringResource(R.string.history_badge_finished),
                             style = MaterialTheme.typography.labelSmall.copy(
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 10.sp
@@ -120,7 +129,7 @@ fun MatchHistoryHeader(
             ) {
                 Column {
                     Text(
-                        text = "Início",
+                        text = stringResource(R.string.history_label_start_time),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -136,7 +145,7 @@ fun MatchHistoryHeader(
                 matchData.finishedAt?.let { finishedAt ->
                     Column(horizontalAlignment = Alignment.End) {
                         Text(
-                            text = "Término",
+                            text = stringResource(R.string.history_label_end_time),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )

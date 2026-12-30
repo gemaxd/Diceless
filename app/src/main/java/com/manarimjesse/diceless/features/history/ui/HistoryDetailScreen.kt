@@ -20,8 +20,10 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.manarimjesse.diceless.R
 import com.manarimjesse.diceless.core.designsystem.dimens.Dimens
 import com.manarimjesse.diceless.features.history.components.MatchHistoryContent
 import com.manarimjesse.diceless.features.history.components.MatchHistorySkeleton
@@ -69,7 +71,7 @@ fun HistoryDetailScreen(
                     },
                     title = {
                         Text(
-                            text = "Detalhes da partida",
+                            text = stringResource(R.string.history_detail_top_bar_title),
                             style = MaterialTheme.typography.titleLarge.copy(
                                 fontWeight = FontWeight.Bold
                             )

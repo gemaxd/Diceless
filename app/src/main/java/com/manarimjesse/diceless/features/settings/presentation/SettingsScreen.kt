@@ -34,10 +34,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.manarimjesse.diceless.R
 import com.manarimjesse.diceless.app.navigation.LocalNavigator
 import com.manarimjesse.diceless.core.designsystem.dimens.Dimens
 import com.manarimjesse.diceless.presentation.battlegrid.components.LifeSelectDynamicComponent
@@ -79,7 +81,7 @@ fun SettingsScreen(
                     },
                     title = {
                         Text(
-                            text = "Configurações",
+                            text = stringResource(R.string.settings_top_bar_title),
                             style = MaterialTheme.typography.titleLarge.copy(
                                 fontWeight = FontWeight.Bold
                             )

@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -19,7 +18,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.manarimjesse.diceless.domain.model.CounterData
 import com.manarimjesse.diceless.domain.model.CounterIconType
-import com.manarimjesse.diceless.domain.model.toImageVector
+import com.manarimjesse.diceless.domain.model.CounterIcon
 
 @Composable
 fun CounterPill(
@@ -44,12 +43,11 @@ fun CounterPill(
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(
+            CounterIcon(
+                iconType = counterData.iconType,
                 modifier = Modifier
                     .padding(2.dp)
                     .size(18.dp),
-                contentDescription = null,
-                imageVector = counterData.iconType.toImageVector(),
                 tint = contentColor.copy(alpha = contentAlpha)
             )
 
@@ -76,7 +74,7 @@ fun CounterPill(
 fun CounterPillPreview(){
     CounterPill(
         counterData = CounterData(
-            iconType = CounterIconType.BUILD,
+            iconType = CounterIconType.CITY_BLESS,
             id = "",
             value = 2
         )
@@ -88,7 +86,7 @@ fun CounterPillPreview(){
 fun CounterPillInactivePreview(){
     CounterPill(
         counterData = CounterData(
-            iconType = CounterIconType.BUILD,
+            iconType = CounterIconType.CITY_BLESS,
             id = "",
             toggleValue = false
         )
@@ -100,7 +98,7 @@ fun CounterPillInactivePreview(){
 fun CounterPillInactiveValuePreview(){
     CounterPill(
         counterData = CounterData(
-            iconType = CounterIconType.BUILD,
+            iconType = CounterIconType.CITY_BLESS,
             id = "",
             value = 0
         )

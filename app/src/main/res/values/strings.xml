@@ -1,3 +1,52 @@
 <resources>
-    <string name="app_name">Diceless</string>
+    <string name="app_name">DICELESS</string>
+
+    <!-- Starting Area Screen -->
+    <string name="start_area_subtitle_life_marker">MARCADOR DE VIDA</string>
+    <string name="start_area_title_ready_to_play">Pronto para jogar?</string>
+    <string name="start_area_description_mark_life">Marque os pontos de vida da sua mesa.</string>
+    <string name="start_area_badge_in_progress">EM ANDAMENTO</string>
+    <string name="start_area_card_title_resume_match">Volte à partida</string>
+    <string name="start_area_card_desc_resume_match">Retome de onde parou.</string>
+    <string name="start_area_button_continue_match">Continuar partida</string>
+    <string name="start_area_button_new_match">Nova partida</string>
+    <string name="start_area_header_shortcuts">ATALHOS</string>
+    <string name="start_area_shortcut_history">Histórico</string>
+    <string name="start_area_shortcut_settings">Configurações</string>
+
+    <!-- History Screen & Details -->
+    <string name="history_top_bar_title">Histórico</string>
+    <string name="history_header_registry">REGISTRO</string>
+    <string name="history_title_previous_matches">Partidas anteriores</string>
+    <string name="history_description_check_tables">Confira o histórico e detalhes de todas as suas mesas.</string>
+    <string name="history_badge_finished">FINALIZADA</string>
+    <string name="history_badge_in_progress">EM ANDAMENTO</string>
+    <string name="history_label_created_at">Criada em</string>
+    <string name="history_label_finished_at">Encerrada em</string>
+    <string name="history_label_start_time">Início</string>
+    <string name="history_label_end_time">Término</string>
+    <string name="history_info_players_singular">Jogador</string>
+    <string name="history_info_players_plural">Jogadores</string>
+    <string name="history_info_starting_life_suffix">de Vida Inicial</string>
+    <string name="history_detail_top_bar_title">Detalhes da partida</string>
+    <string name="history_detail_section_actions">HISTÓRICO DE AÇÕES</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_top_bar_title">Configurações</string>
+    <string name="settings_header_preferences">PREFERÊNCIAS</string>
+    <string name="settings_title_game_settings">Configurações do Jogo</string>
+    <string name="settings_description_game_settings">Ajuste os valores padrão e regras para suas mesas.</string>
+    <string name="settings_section_starting_life">Valores de vida</string>
+    <string name="settings_description_starting_life">Escolha o valor de vida inicial padrão</string>
+    <string name="settings_toggle_title_self_damage">Permitir dano a si mesmo</string>
+    <string name="settings_toggle_desc_self_damage">Permite marcar dano de comandante a si próprio.</string>
+    <string name="settings_toggle_title_link_commander_damage">Associar dano de commander</string>
+    <string name="settings_toggle_desc_link_commander_damage">Dano de comandante reduz a vida além de acumular o dano.</string>
+
+    <!-- Profile Image Search -->
+    <string name="profile_search_top_bar_title">Procure uma imagem</string>
+    <string name="profile_search_section_results">Resultados</string>
+    <string name="profile_search_placeholder_card_name">Nome do card</string>
+    <string name="profile_search_empty_state">Search for a card to select a profile image</string>
+    <string name="profile_list_title_choose_avatar">Escolha um Avatar</string>
 </resources>

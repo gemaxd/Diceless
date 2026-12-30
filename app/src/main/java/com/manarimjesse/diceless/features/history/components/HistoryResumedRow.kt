@@ -26,9 +26,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.manarimjesse.diceless.R
 import com.manarimjesse.diceless.core.extensions.toFormattedDate
 import com.manarimjesse.diceless.domain.model.MatchData
 
@@ -36,6 +38,13 @@ import com.manarimjesse.diceless.domain.model.MatchData
 fun HistoryResumedRow(
     matchData: MatchData
 ) {
+    val playerLabel = if (matchData.players.size == 1) {
+        stringResource(R.string.history_info_players_singular)
+    } else {
+        stringResource(R.string.history_info_players_plural)
+    }
+    val startingLifeSuffix = stringResource(R.string.history_info_starting_life_suffix)
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -71,7 +80,7 @@ fun HistoryResumedRow(
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
-                        text = if (matchData.finishedAt == null) "EM ANDAMENTO" else "FINALIZADA",
+                        text = if (matchData.finishedAt == null) stringResource(R.string.history_badge_in_progress) else stringResource(R.string.history_badge_finished),
                         style = MaterialTheme.typography.labelSmall.copy(
                             fontWeight = FontWeight.Bold,
                             fontSize = 10.sp
@@ -100,7 +109,7 @@ fun HistoryResumedRow(
             )
             Spacer(modifier = Modifier.height(2.dp))
             Text(
-                text = "${matchData.players.size} ${if (matchData.players.size == 1) "Jogador" else "Jogadores"} • ${matchData.startingLife} de Vida Inicial",
+                text = "${matchData.players.size} $playerLabel • ${matchData.startingLife} $startingLifeSuffix",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -116,7 +125,7 @@ fun HistoryResumedRow(
         ) {
             Column {
                 Text(
-                    text = "Criada em",
+                    text = stringResource(R.string.history_label_created_at),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -132,7 +141,7 @@ fun HistoryResumedRow(
             matchData.finishedAt?.let { finishedAt ->
                 Column(horizontalAlignment = Alignment.End) {
                     Text(
-                        text = "Encerrada em",
+                        text = stringResource(R.string.history_label_finished_at),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )

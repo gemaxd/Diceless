@@ -32,10 +32,12 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.manarimjesse.diceless.R
 import com.manarimjesse.diceless.core.designsystem.dimens.Dimens
 import com.manarimjesse.diceless.features.history.components.HistoryResumedRow
 import com.manarimjesse.diceless.features.history.mvi.MatchHistoryActions
@@ -82,7 +84,7 @@ fun HistoryScreen(
                     },
                     title = {
                         Text(
-                            text = "Histórico",
+                            text = stringResource(R.string.history_top_bar_title),
                             style = MaterialTheme.typography.titleLarge.copy(
                                 fontWeight = FontWeight.Bold
                             )
@@ -116,7 +118,7 @@ fun HistoryContent(
         Spacer(modifier = Modifier.height(Dimens.SpacingDefault))
 
         Text(
-            text = "REGISTRO",
+            text = stringResource(R.string.history_header_registry),
             style = MaterialTheme.typography.labelSmall.copy(
                 fontWeight = FontWeight.Bold,
                 letterSpacing = 1.5.sp
@@ -125,7 +127,7 @@ fun HistoryContent(
         )
         Spacer(modifier = Modifier.height(Dimens.SpacingExtraSmall))
         Text(
-            text = "Partidas anteriores",
+            text = stringResource(R.string.history_title_previous_matches),
             style = MaterialTheme.typography.headlineMedium.copy(
                 fontWeight = FontWeight.Bold
             ),
@@ -133,7 +135,7 @@ fun HistoryContent(
         )
         Spacer(modifier = Modifier.height(Dimens.SpacingExtraSmall))
         Text(
-            text = "Confira o histórico e detalhes de todas as suas mesas.",
+            text = stringResource(R.string.history_description_check_tables),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )

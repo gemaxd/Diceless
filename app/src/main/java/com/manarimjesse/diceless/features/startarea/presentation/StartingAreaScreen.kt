@@ -40,6 +40,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -142,7 +143,7 @@ fun StartingAreaContent(
 
                 // Header Info
                 Text(
-                    text = "MARCADOR DE VIDA",
+                    text = stringResource(R.string.start_area_subtitle_life_marker),
                     style = MaterialTheme.typography.labelSmall.copy(
                         fontWeight = FontWeight.Bold,
                         letterSpacing = Dimens.LetterSpacingMedium
@@ -151,7 +152,7 @@ fun StartingAreaContent(
                 )
                 Spacer(modifier = Modifier.height(Dimens.SpacingExtraSmall))
                 Text(
-                    text = "Pronto para jogar?",
+                    text = stringResource(R.string.start_area_title_ready_to_play),
                     style = MaterialTheme.typography.headlineLarge.copy(
                         fontWeight = FontWeight.Bold
                     ),
@@ -159,7 +160,7 @@ fun StartingAreaContent(
                 )
                 Spacer(modifier = Modifier.height(Dimens.SpacingExtraSmall))
                 Text(
-                    text = "Marque os pontos de vida da sua mesa.",
+                    text = stringResource(R.string.start_area_description_mark_life),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -218,7 +219,7 @@ fun StartingAreaContent(
                                         )
                                         Spacer(modifier = Modifier.width(Dimens.SpacingSmall))
                                         Text(
-                                            text = "EM ANDAMENTO",
+                                            text = stringResource(R.string.start_area_badge_in_progress),
                                             style = MaterialTheme.typography.labelSmall.copy(
                                                 fontWeight = FontWeight.Bold,
                                                 fontSize = 10.sp
@@ -231,7 +232,7 @@ fun StartingAreaContent(
                                 Spacer(modifier = Modifier.height(Dimens.SpacingMedium))
 
                                 Text(
-                                    text = "Volte à partida",
+                                    text = stringResource(R.string.start_area_card_title_resume_match),
                                     style = MaterialTheme.typography.titleLarge.copy(
                                         fontWeight = FontWeight.Bold
                                     ),
@@ -241,7 +242,7 @@ fun StartingAreaContent(
                                 Spacer(modifier = Modifier.height(Dimens.SpacingExtraSmall))
 
                                 Text(
-                                    text = "Retome de onde parou.",
+                                    text = stringResource(R.string.start_area_card_desc_resume_match),
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -290,7 +291,7 @@ fun StartingAreaContent(
                                 )
                                 Spacer(modifier = Modifier.width(Dimens.SpacingSmall))
                                 Text(
-                                    text = "Continuar partida",
+                                    text = stringResource(R.string.start_area_button_continue_match),
                                     style = MaterialTheme.typography.titleMedium.copy(
                                         fontWeight = FontWeight.Bold
                                     )
@@ -326,7 +327,7 @@ fun StartingAreaContent(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "Nova partida",
+                            text = stringResource(R.string.start_area_button_new_match),
                             style = MaterialTheme.typography.titleMedium.copy(
                                 fontWeight = FontWeight.Bold
                             )
@@ -338,7 +339,7 @@ fun StartingAreaContent(
 
                 // Shortcuts Section
                 Text(
-                    text = "ATALHOS",
+                    text = stringResource(R.string.start_area_header_shortcuts),
                     style = MaterialTheme.typography.labelSmall.copy(
                         fontWeight = FontWeight.Bold,
                         letterSpacing = 1.5.sp
@@ -351,7 +352,7 @@ fun StartingAreaContent(
                 // Shortcut Item: History
                 ShortcutItem(
                     icon = Icons.AutoMirrored.Filled.List,
-                    title = "Histórico",
+                    title = stringResource(R.string.start_area_shortcut_history),
                     onClick = onHistory
                 )
 
@@ -360,7 +361,7 @@ fun StartingAreaContent(
                 // Shortcut Item: Settings
                 ShortcutItem(
                     icon = Icons.Default.Settings,
-                    title = "Configurações",
+                    title = stringResource(R.string.start_area_shortcut_settings),
                     onClick = onOptions
                 )
             }

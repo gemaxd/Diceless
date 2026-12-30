@@ -21,7 +21,7 @@ import androidx.compose.ui.unit.dp
 import com.manarimjesse.diceless.domain.model.enums.RotationEnum
 import com.manarimjesse.diceless.domain.model.CounterData
 import com.manarimjesse.diceless.domain.model.CounterIconType
-import com.manarimjesse.diceless.domain.model.toImageVector
+import com.manarimjesse.diceless.domain.model.CounterIcon
 
 @Composable
 fun CounterControlButton(
@@ -61,10 +61,9 @@ fun CounterControlForm(
             if (value > 0) Color.LightGray else Color.Black
         } ?: Color.Black
 
-        Icon(
+        CounterIcon(
+            iconType = counter.iconType,
             modifier = Modifier.rotate(rotationEnum.degrees),
-            imageVector = counter.iconType.toImageVector(),
-            contentDescription = null,
             tint = iconTint
         )
 
@@ -132,9 +131,8 @@ fun CounterToggleForm(
                         onToggle.invoke()
                     }
                 ) {
-                    Icon(
-                        counter.iconType.toImageVector(),
-                        contentDescription = null,
+                    CounterIcon(
+                        iconType = counter.iconType,
                         tint = counterColors.first
                     )
                 }
@@ -152,7 +150,7 @@ fun PreviewCounterControlButton(){
     CounterControlButton(
         counter = CounterData(
             id = "first",
-            iconType = CounterIconType.FACE,
+            iconType = CounterIconType.CITY_BLESS,
             value = 1
         ),
         onToggle = {},
@@ -168,7 +166,7 @@ fun PreviewCounterControlButtonInverted(){
         rotationEnum = RotationEnum.INVERTED,
         counter = CounterData(
             id = "first",
-            iconType = CounterIconType.FACE,
+            iconType = CounterIconType.CITY_BLESS,
             value = 1
         ),
         onToggle = {},
@@ -183,7 +181,7 @@ fun PreviewCounterToggleButton(){
     CounterControlButton(
         counter = CounterData(
             id = "first",
-            iconType = CounterIconType.FACE,
+            iconType = CounterIconType.CITY_BLESS,
             value = 1,
             toggleValue = false
         ),
@@ -200,7 +198,7 @@ fun PreviewCounterToggleButtonInverted(){
         rotationEnum = RotationEnum.INVERTED,
         counter = CounterData(
             id = "first",
-            iconType = CounterIconType.FACE,
+            iconType = CounterIconType.CITY_BLESS,
             value = 1,
             toggleValue = false
         ),

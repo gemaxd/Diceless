@@ -1,19 +1,12 @@
 package com.manarimjesse.diceless.domain.model
 
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AccountBox
-import androidx.compose.material.icons.filled.AccountCircle
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.AddCircle
-import androidx.compose.material.icons.filled.ArrowDropDown
-import androidx.compose.material.icons.filled.Build
-import androidx.compose.material.icons.filled.Call
-import androidx.compose.material.icons.filled.Create
-import androidx.compose.material.icons.filled.DateRange
-import androidx.compose.material.icons.filled.Done
-import androidx.compose.material.icons.filled.Face
+import androidx.compose.material3.Icon
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateListOf
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import com.manarimjesse.diceless.R
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -29,46 +22,56 @@ data class CounterData(
     fun hasSomeValue() = this.value?.let { it > 1 } ?: false
 }
 
-fun CounterIconType.toImageVector(): ImageVector =
-    when (this) {
-        CounterIconType.ACCOUNT_BOX -> Icons.Filled.AccountBox
-        CounterIconType.ADD -> Icons.Filled.Add
-        CounterIconType.ACCOUNT_CIRCLE -> Icons.Filled.AccountCircle
-        CounterIconType.CALL -> Icons.Filled.Call
-        CounterIconType.ADD_CIRCLE -> Icons.Filled.AddCircle
-        CounterIconType.ARROW_DROP_DOWN -> Icons.Filled.ArrowDropDown
-        CounterIconType.CREATE -> Icons.Filled.Create
-        CounterIconType.DONE -> Icons.Filled.Done
-        CounterIconType.DATE_RANGE -> Icons.Filled.DateRange
-        CounterIconType.BUILD -> Icons.Filled.Build
-        CounterIconType.FACE -> Icons.Filled.Face
+enum class CounterIconType {
+    BLACK,
+    BLUE,
+    CITY_BLESS,
+    EXPERIENCE,
+    GREEN,
+    RAD,
+    RED,
+    STORM,
+    UNCOLLORED,
+    WHITE
+}
+
+@Composable
+fun CounterIcon(
+    iconType: CounterIconType,
+    modifier: Modifier = Modifier,
+    tint: Color = Color.Unspecified
+) {
+    val drawableRes = when (iconType) {
+        CounterIconType.BLACK -> R.drawable.black
+        CounterIconType.BLUE -> R.drawable.blue
+        CounterIconType.CITY_BLESS -> R.drawable.city_bless
+        CounterIconType.EXPERIENCE -> R.drawable.experience
+        CounterIconType.GREEN -> R.drawable.green
+        CounterIconType.RAD -> R.drawable.rad
+        CounterIconType.RED -> R.drawable.red
+        CounterIconType.STORM -> R.drawable.storm
+        CounterIconType.UNCOLLORED -> R.drawable.uncollored
+        CounterIconType.WHITE -> R.drawable.white
     }
 
-enum class CounterIconType {
-    ACCOUNT_BOX,
-    ADD,
-    ACCOUNT_CIRCLE,
-    CALL,
-    ADD_CIRCLE,
-    ARROW_DROP_DOWN,
-    CREATE,
-    DONE,
-    DATE_RANGE,
-    BUILD,
-    FACE
+    Icon(
+        painter = painterResource(id = drawableRes),
+        contentDescription = null,
+        modifier = modifier,
+        tint = tint
+    )
 }
 
 fun getDefaultCounterData() =
     mutableStateListOf(
-        CounterData(id = "first", iconType = CounterIconType.ACCOUNT_BOX, toggleValue = true, isSelected = true),
-        CounterData(id = "second", iconType = CounterIconType.ADD, value = 1),
-        CounterData(id = "third", iconType = CounterIconType.ACCOUNT_CIRCLE, toggleValue = true, value = 1),
-        CounterData(id = "forth", iconType = CounterIconType.CALL, value = 1),
-        CounterData(id = "fifth", iconType = CounterIconType.ADD_CIRCLE, toggleValue = true, value = 1),
-        CounterData(id = "sixth", iconType = CounterIconType.ARROW_DROP_DOWN, value = 1),
-        CounterData(id = "seventh", iconType = CounterIconType.CREATE, toggleValue = true, value = 1),
-        CounterData(id = "eighth", iconType = CounterIconType.DONE, value = 1),
-        CounterData(id = "nineth", iconType = CounterIconType.DATE_RANGE, toggleValue = true, value = 1),
-        CounterData(id = "tenth", iconType = CounterIconType.BUILD, value = 1),
-        CounterData(id = "eleventh", iconType = CounterIconType.FACE, toggleValue = true, value = 1),
+        CounterData(id = "city_bless", iconType = CounterIconType.CITY_BLESS, toggleValue = true, isSelected = true),
+        CounterData(id = "experience", iconType = CounterIconType.EXPERIENCE, value = 1),
+        CounterData(id = "rad", iconType = CounterIconType.RAD, toggleValue = true, value = 1),
+        CounterData(id = "storm", iconType = CounterIconType.STORM, value = 1),
+        CounterData(id = "black", iconType = CounterIconType.BLACK, toggleValue = true, value = 1),
+        CounterData(id = "blue", iconType = CounterIconType.BLUE, value = 1),
+        CounterData(id = "uncollored", iconType = CounterIconType.UNCOLLORED, toggleValue = true, value = 1),
+        CounterData(id = "green", iconType = CounterIconType.GREEN, value = 1),
+        CounterData(id = "red", iconType = CounterIconType.RED, value = 1),
+        CounterData(id = "white", iconType = CounterIconType.WHITE, value = 1),
     )
