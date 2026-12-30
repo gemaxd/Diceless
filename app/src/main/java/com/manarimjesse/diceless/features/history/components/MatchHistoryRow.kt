@@ -1,5 +1,6 @@
 package com.manarimjesse.diceless.features.history.components
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -7,10 +8,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -19,82 +21,48 @@ import com.manarimjesse.diceless.domain.model.MatchData
 import com.manarimjesse.diceless.domain.model.MatchHistoryRegistry
 
 @Composable
-fun MatchHistoryRow(matchData: MatchData, matchHistoryRegistry: MatchHistoryRegistry){
+fun MatchHistoryRow(matchData: MatchData, matchHistoryRegistry: MatchHistoryRegistry) {
     Row(
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         matchData.players.forEach { player ->
             Box(
                 modifier = Modifier.weight(1f)
             ) {
-                if(player.playerPosition.name == matchHistoryRegistry.playerId){
+                if (player.playerPosition.name == matchHistoryRegistry.playerId) {
                     Card(
-                        modifier = Modifier.padding(4.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 2.dp),
                         colors = CardDefaults.cardColors(
-                            containerColor = Color.Black
+                            containerColor = MaterialTheme.colorScheme.surfaceVariant
                         ),
-                        shape = RoundedCornerShape(10.dp)
+                        shape = RoundedCornerShape(12.dp)
                     ) {
-                        Box(modifier = Modifier.fillMaxWidth()){
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 6.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
                             Text(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(4.dp),
-                                text = "${matchHistoryRegistry.lifeAfter}",
+                                text = "${matchHistoryRegistry.lifeAfter} HP",
                                 textAlign = TextAlign.Center,
-                                fontSize = 22.sp,
-                                fontWeight = FontWeight.Black,
-                                color = Color.White
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSurface
                             )
                         }
                     }
                 } else {
-                    Card(
-                        modifier = Modifier.padding(4.dp),
-                        colors = CardDefaults.cardColors(
-                            containerColor = Color.Gray.copy(alpha = 0.3f)
-                        ),
-                        shape = RoundedCornerShape(10.dp)
-                    ) {
-                        Text(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(4.dp),
-                            text = "",
-                            textAlign = TextAlign.Center,
-                            fontSize = 22.sp,
-                        )
-                    }
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 6.dp)
+                    )
                 }
             }
         }
     }
 }
-
-//@Preview(showBackground = true)
-//@Composable
-//fun PreviewMatchHistoryRow(){
-//    Column() {
-//        MatchHistoryRow(
-//            matchData = MatchData(
-//                id = 1,
-//                players = listOf(
-//                    HistoryPlayerBasicData(name = "Player 1", backgroundImageUri = ""),
-//                    HistoryPlayerBasicData(name = "Player 2", backgroundImageUri = ""),
-//                    HistoryPlayerBasicData(name = "Player 3", backgroundImageUri = ""),
-//                    HistoryPlayerBasicData(name = "Player 4", backgroundImageUri = "")
-//                )
-//            ),
-//            matchHistoryRegistry = MatchHistoryRegistry(
-//                id = 1,
-//                matchId = 1,
-//                playerId = "PLAYER_ONE",
-//                delta = 1,
-//                lifeBefore = 1,
-//                lifeAfter = 40,
-//                timestamp = 1,
-//                source = MatchHistoryChangeSource.DAMAGE
-//            )
-//        )
-//    }
-//}

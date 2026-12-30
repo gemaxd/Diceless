@@ -37,7 +37,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.manarimjesse.diceless.features.history.components.HistoryResumedRow
-import com.manarimjesse.diceless.features.history.components.MatchHistoryHeader
 import com.manarimjesse.diceless.features.history.mvi.MatchHistoryActions
 import com.manarimjesse.diceless.features.history.mvi.MatchHistoryState
 import com.manarimjesse.diceless.app.navigation.LocalNavigator
@@ -156,12 +155,7 @@ fun HistoryContent(
                         navigator.navigate(Route.HistoryDetail(match.id))
                     }
                 ) {
-                    MatchHistoryHeader(
-                        modifier = Modifier.padding(16.dp),
-                        header = {
-                            HistoryResumedRow(matchData = match)
-                        }
-                    )
+                    HistoryResumedRow(matchData = match)
                 }
             }
         }
