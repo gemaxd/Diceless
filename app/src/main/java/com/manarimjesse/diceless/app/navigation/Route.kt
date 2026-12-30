@@ -18,6 +18,9 @@ sealed interface Route: NavKey {
     data object HistoryArea : Route, NavKey
 
     @Serializable
+    data object SettingsArea : Route, NavKey
+
+    @Serializable
     data class HistoryDetail(
         val matchId: Long
     ) : Route, NavKey

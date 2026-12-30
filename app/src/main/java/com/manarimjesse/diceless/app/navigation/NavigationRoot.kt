@@ -18,6 +18,7 @@ import com.manarimjesse.diceless.features.history.ui.HistoryDetailScreen
 import com.manarimjesse.diceless.features.history.ui.HistoryScreen
 import com.manarimjesse.diceless.features.profile.list.presentation.screen.ProfileImageListScreen
 import com.manarimjesse.diceless.features.search.screens.ProfileImageSearchScreen
+import com.manarimjesse.diceless.features.settings.presentation.SettingsScreen
 import com.manarimjesse.diceless.features.startarea.presentation.StartingAreaScreen
 import kotlinx.serialization.modules.SerializersModule
 import kotlinx.serialization.modules.polymorphic
@@ -35,6 +36,7 @@ fun NavigationRoot(modifier: Modifier = Modifier) {
                     subclass(Route.HistoryDetail::class, Route.HistoryDetail.serializer())
                     subclass(Route.ProfileImageSearch::class, Route.ProfileImageSearch.serializer())
                     subclass(Route.ProfileImageList::class, Route.ProfileImageList.serializer())
+                    subclass(Route.SettingsArea::class, Route.SettingsArea.serializer())
                 }
             }
 
@@ -99,6 +101,11 @@ fun NavigationRoot(modifier: Modifier = Modifier) {
                                 resultStore = resultStore,
                                 playerData = key.playerData,
                             )
+                        }
+                    }
+                    is Route.SettingsArea -> {
+                        NavEntry(key) {
+                            SettingsScreen()
                         }
                     }
                     else -> error("Unknown NavKey: $key")

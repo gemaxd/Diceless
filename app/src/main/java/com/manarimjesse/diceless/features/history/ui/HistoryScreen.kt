@@ -1,6 +1,9 @@
 package com.manarimjesse.diceless.features.history.ui
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -13,10 +16,13 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -27,8 +33,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -48,55 +52,51 @@ fun HistoryScreen(
     val onUiEvent = viewModel::onAction
     val state by viewModel.state.collectAsState()
 
-    LaunchedEffect( true ) {
-        onUiEvent(
-            MatchHistoryActions.OnLoadAllMatches
-        )
+    LaunchedEffect(true) {
+        onUiEvent(MatchHistoryActions.OnLoadAllMatches)
     }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color.Transparent
-                ),
-                navigationIcon = {
-                    IconButton(
-                        onClick = {
-                            navigator.pop()
+    Surface(
+        modifier = Modifier.fillMaxSize(),
+        color = MaterialTheme.colorScheme.background
+    ) {
+        Scaffold(
+            containerColor = Color.Transparent,
+            topBar = {
+                TopAppBar(
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = Color.Transparent
+                    ),
+                    navigationIcon = {
+                        IconButton(
+                            onClick = {
+                                navigator.pop()
+                            }
+                        ) {
+                            Icon(
+                                modifier = Modifier.size(36.dp),
+                                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+                                contentDescription = "Back"
+                            )
                         }
-                    ) {
-                        Icon(
-                            modifier = Modifier.size(48.dp),
-                            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
-                            contentDescription = "Back"
+                    },
+                    title = {
+                        Text(
+                            text = "Histórico",
+                            style = MaterialTheme.typography.titleLarge.copy(
+                                fontWeight = FontWeight.Bold
+                            )
                         )
                     }
-                },
-                title = {
-                    Text(
-                        modifier = Modifier.fillMaxWidth(),
-                        text = "Histórico",
-                        fontWeight = FontWeight.Bold,
-                        textAlign = TextAlign.Center
-                    )
-                },
-                actions = {
-                    Icon(
-                        modifier = Modifier.size(48.dp),
-                        contentDescription = "",
-                        imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
-                        tint = Color.Transparent
-                    )
-                }
+                )
+            }
+        ) { paddingValues ->
+            HistoryContent(
+                modifier = Modifier.padding(paddingValues = paddingValues),
+                onUiEvent = onUiEvent,
+                state = state
             )
         }
-    ) { paddingValues ->
-        HistoryContent(
-            modifier = Modifier.padding(paddingValues = paddingValues),
-            onUiEvent = onUiEvent,
-            state = state
-        )
     }
 }
 
@@ -111,30 +111,53 @@ fun HistoryContent(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .padding(8.dp),
+            .padding(horizontal = 24.dp)
     ) {
-        Spacer(
-            modifier = Modifier.height(24.dp)
-        )
+        Spacer(modifier = Modifier.height(16.dp))
 
         Text(
-            text = "Abaixo você confere a lista de partida",
-            fontSize = 18.sp,
-            fontWeight = FontWeight.Medium,
-            letterSpacing = (-1).sp
+            text = "REGISTRO",
+            style = MaterialTheme.typography.labelSmall.copy(
+                fontWeight = FontWeight.Bold,
+                letterSpacing = 1.5.sp
+            ),
+            color = MaterialTheme.colorScheme.primary
+        )
+        Spacer(modifier = Modifier.height(4.dp))
+        Text(
+            text = "Partidas anteriores",
+            style = MaterialTheme.typography.headlineMedium.copy(
+                fontWeight = FontWeight.Bold
+            ),
+            color = MaterialTheme.colorScheme.onBackground
+        )
+        Spacer(modifier = Modifier.height(4.dp))
+        Text(
+            text = "Confira o histórico e detalhes de todas as suas mesas.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
 
-        LazyColumn {
+        Spacer(modifier = Modifier.height(16.dp))
+
+        LazyColumn(
+            contentPadding = PaddingValues(vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
             items(state.matchList) { match ->
                 Card(
-                    modifier = Modifier.padding(vertical = 8.dp),
-                    shape = RoundedCornerShape(5),
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(20.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+                    ),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.1f)),
                     onClick = {
                         navigator.navigate(Route.HistoryDetail(match.id))
                     }
                 ) {
                     MatchHistoryHeader(
-                        modifier = Modifier.padding(8.dp),
+                        modifier = Modifier.padding(16.dp),
                         header = {
                             HistoryResumedRow(matchData = match)
                         }
@@ -144,41 +167,3 @@ fun HistoryContent(
         }
     }
 }
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Preview(showBackground = true)
-@Composable
-fun PreviewTopAppBar(){
-    TopAppBar(
-        navigationIcon = {
-            IconButton(
-                onClick = {
-
-                }
-            ) {
-                Icon(
-                    modifier = Modifier.size(48.dp),
-                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
-                    contentDescription = "Back"
-                )
-            }
-        },
-        title = {
-            Text(
-                modifier = Modifier.fillMaxWidth(),
-                text = "Histórico",
-                fontWeight = FontWeight.Bold,
-                textAlign = TextAlign.Center
-            )
-        },
-        actions = {
-            Icon(
-                modifier = Modifier.size(48.dp),
-                contentDescription = "",
-                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
-                tint = Color.Transparent
-            )
-        }
-    )
-}
-

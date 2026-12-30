@@ -1,6 +1,6 @@
 package com.manarimjesse.diceless.features.history.ui
 
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
@@ -8,7 +8,9 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -19,7 +21,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.manarimjesse.diceless.features.history.components.MatchHistoryContent
@@ -42,48 +43,46 @@ fun HistoryDetailScreen(
         onUiEvent(MatchHistoryActions.OnLoadHistoryById(matchId))
     }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color.Transparent
-                ),
-                navigationIcon = {
-                    IconButton(
-                        onClick = {
-                            navigator.pop()
+    Surface(
+        modifier = Modifier.fillMaxSize(),
+        color = MaterialTheme.colorScheme.background
+    ) {
+        Scaffold(
+            containerColor = Color.Transparent,
+            topBar = {
+                TopAppBar(
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = Color.Transparent
+                    ),
+                    navigationIcon = {
+                        IconButton(
+                            onClick = {
+                                navigator.pop()
+                            }
+                        ) {
+                            Icon(
+                                modifier = Modifier.size(36.dp),
+                                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+                                contentDescription = "Back"
+                            )
                         }
-                    ) {
-                        Icon(
-                            modifier = Modifier.size(48.dp),
-                            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
-                            contentDescription = "Back"
+                    },
+                    title = {
+                        Text(
+                            text = "Detalhes da partida",
+                            style = MaterialTheme.typography.titleLarge.copy(
+                                fontWeight = FontWeight.Bold
+                            )
                         )
                     }
-                },
-                title = {
-                    Text(
-                        modifier = Modifier.fillMaxWidth(),
-                        text = "Detalhes da partida",
-                        fontWeight = FontWeight.Bold,
-                        textAlign = TextAlign.Center
-                    )
-                },
-                actions = {
-                    Icon(
-                        modifier = Modifier.size(48.dp),
-                        contentDescription = "",
-                        imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
-                        tint = Color.Transparent
-                    )
-                }
+                )
+            }
+        ) { paddingValues ->
+            HistoryDetailContent(
+                modifier = Modifier.padding(paddingValues = paddingValues),
+                state = state
             )
         }
-    ) { paddingValues ->
-        HistoryDetailContent(
-            modifier = Modifier.padding(paddingValues = paddingValues),
-            state = state
-        )
     }
 }
 

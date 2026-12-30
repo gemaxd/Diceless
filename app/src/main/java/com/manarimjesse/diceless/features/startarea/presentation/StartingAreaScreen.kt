@@ -21,17 +21,15 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.List
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -39,21 +37,25 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
 import com.manarimjesse.diceless.R
 import com.manarimjesse.diceless.app.navigation.LocalNavigator
 import com.manarimjesse.diceless.app.navigation.ResultStore
 import com.manarimjesse.diceless.app.navigation.Route
+import com.manarimjesse.diceless.core.designsystem.text.SplitStyleText
 import com.manarimjesse.diceless.features.common.theme.DicelessTheme
 
 @Composable
 fun StartingAreaScreen(
-    resultStore: ResultStore
+    resultStore: ResultStore,
+    viewModel: StartingAreaViewModel = hiltViewModel()
 ){
     val navigator = LocalNavigator.current
 
@@ -64,9 +66,11 @@ fun StartingAreaScreen(
             )
         },
         onStartNewGame = {
-            navigator.navigate(
-                route = Route.BattleGrid
-            )
+            viewModel.startNewGame {
+                navigator.navigate(
+                    route = Route.BattleGrid
+                )
+            }
         },
         onHistory = {
             navigator.navigate(
@@ -75,7 +79,7 @@ fun StartingAreaScreen(
         },
         onOptions = {
             navigator.navigate(
-                route = Route.BattleGrid
+                route = Route.SettingsArea
             )
         }
     )
@@ -103,11 +107,11 @@ fun StartingAreaContent(
             ) {
                 // Top Logo Row
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().padding(top = 24.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Image(
-                        modifier = Modifier.size(32.dp),
+                        modifier = Modifier.size(48.dp),
                         painter = if (isSystemInDarkTheme()) {
                             painterResource(id = R.drawable.diceless_light_icon)
                         } else {
@@ -117,28 +121,34 @@ fun StartingAreaContent(
                         contentScale = ContentScale.Fit
                     )
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = "DICESELESS",
-                        style = MaterialTheme.typography.titleMedium.copy(
-                            fontWeight = FontWeight.Bold,
-                            letterSpacing = 2.sp
+
+                    SplitStyleText(
+                        mainText = "DICELESS",
+                        highlightText = "LESS",
+                        mainStyle = MaterialTheme.typography.titleMedium.copy(
+                            fontWeight = FontWeight.Light,
+                            letterSpacing = 2.sp,
+                            fontSize = 22.sp
                         ),
-                        color = MaterialTheme.colorScheme.onBackground
+                        highlightStyle = MaterialTheme.typography.titleMedium.copy(
+                            fontWeight = FontWeight.Bold,
+                            letterSpacing = 2.sp,
+                            fontSize = 22.sp
+                        ),
                     )
                 }
 
-                Spacer(modifier = Modifier.height(24.dp))
+                Spacer(modifier = Modifier.height(48.dp))
 
                 // Header Info
                 Text(
                     text = "MARCADOR DE VIDA",
-                    style = MaterialTheme.typography.labelSmall.copy(
+                    style = MaterialTheme.typography.labelMedium.copy(
                         fontWeight = FontWeight.Bold,
                         letterSpacing = 1.5.sp
                     ),
                     color = MaterialTheme.colorScheme.primary
                 )
-                Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = "Pronto para jogar?",
                     style = MaterialTheme.typography.headlineLarge.copy(
@@ -146,19 +156,18 @@ fun StartingAreaContent(
                     ),
                     color = MaterialTheme.colorScheme.onBackground
                 )
-                Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = "Marque os pontos de vida da sua mesa.",
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
 
-                Spacer(modifier = Modifier.height(24.dp))
+                Spacer(modifier = Modifier.height(36.dp))
 
                 // Continue Game Card
                 Card(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(24.dp),
+                    shape = RoundedCornerShape(15.dp),
                     colors = CardDefaults.cardColors(
                         containerColor = if (isSystemInDarkTheme()) {
                             Color(0xFF2A2820)
@@ -260,7 +269,7 @@ fun StartingAreaContent(
                         // Continue Button
                         Button(
                             modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(16.dp),
+                            shape = RoundedCornerShape(30),
                             onClick = onContinue,
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = MaterialTheme.colorScheme.primary,
@@ -272,12 +281,6 @@ fun StartingAreaContent(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.Center
                             ) {
-                                Icon(
-                                    imageVector = Icons.Default.PlayArrow,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(20.dp)
-                                )
-                                Spacer(modifier = Modifier.width(8.dp))
                                 Text(
                                     text = "Continuar partida",
                                     style = MaterialTheme.typography.titleMedium.copy(
@@ -295,33 +298,13 @@ fun StartingAreaContent(
                     }
                 }
 
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(24.dp))
 
-                // New Game Outlined Button / Card
-                OutlinedButton(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(20.dp),
-                    onClick = onStartNewGame,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.3f)),
-                    colors = ButtonDefaults.outlinedButtonColors(
-                        contentColor = MaterialTheme.colorScheme.onBackground
-                    )
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 12.dp),
-                        horizontalArrangement = Arrangement.Center,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = "Nova partida",
-                            style = MaterialTheme.typography.titleMedium.copy(
-                                fontWeight = FontWeight.Bold
-                            )
-                        )
-                    }
-                }
+                ShortcutItem(
+                    icon = Icons.Filled.Star,
+                    title = "Nova partida",
+                    onClick = onStartNewGame
+                )
 
                 Spacer(modifier = Modifier.height(24.dp))
 
@@ -375,7 +358,7 @@ fun StartingAreaContent(
 
 @Composable
 fun ShortcutItem(
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    icon: ImageVector,
     title: String,
     onClick: () -> Unit
 ) {
@@ -387,7 +370,7 @@ fun ShortcutItem(
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.background.copy(alpha = 0.5f)
         ),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.1f))
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
     ) {
         Row(
             modifier = Modifier

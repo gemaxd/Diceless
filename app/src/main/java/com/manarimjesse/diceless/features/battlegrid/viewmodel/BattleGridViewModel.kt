@@ -207,10 +207,14 @@ class BattleGridViewModel @Inject constructor(
                     id = currentOpenMatch.id,
                     players = currentOpenMatch.players,
                     gameScheme = currentOpenMatch.gameScheme,
-                    createdAt = currentOpenMatch.createdAt
+                    createdAt = currentOpenMatch.createdAt,
+                    startingLife = currentOpenMatch.startingLife
                 )
                 Log.d("BACKGROUND_DEBUG", "ON_INIT: publicando partida do banco")
-                _matchState.value = _matchState.value.copy(matchData = currentMatch)
+                _matchState.value = _matchState.value.copy(
+                    selectedStartingLife = currentOpenMatch.startingLife,
+                    matchData = currentMatch
+                )
             }
         }
     }
@@ -218,14 +222,15 @@ class BattleGridViewModel @Inject constructor(
     private fun registerNewMatch(availablePlayers: List<PlayerData> = _matchState.value.players) {
         viewModelScope.launch {
             val currentMatchData = _matchState.value.matchData
+            val startingLife = settingsRepository.getStartingLife()
             val playersList = availablePlayers.take(
                 currentMatchData.gameScheme.schemeEnum.numbersOfPlayers
             ).ifEmpty { DefaultPlayers.create().take(currentMatchData.gameScheme.schemeEnum.numbersOfPlayers) }
 
             val resetPlayers = playersList.map { player ->
                 player.copy(
-                    life = currentMatchData.startingLife,
-                    baseLife = currentMatchData.startingLife,
+                    life = startingLife,
+                    baseLife = startingLife,
                     counters = getDefaultCounterData(),
                     commanderDamageReceived = prepareCommanderDamage(
                         player = player,
@@ -237,7 +242,7 @@ class BattleGridViewModel @Inject constructor(
 
             val newMatchData = MatchData(
                 players = resetPlayers,
-                startingLife = currentMatchData.startingLife,
+                startingLife = startingLife,
                 gameScheme = currentMatchData.gameScheme,
                 createdAt = System.currentTimeMillis()
             )
@@ -245,6 +250,7 @@ class BattleGridViewModel @Inject constructor(
             val currentMatchId = registerMatchUseCase(newMatchData)
             val updatedMatch = newMatchData.copy(id = currentMatchId)
             _matchState.value = _matchState.value.copy(
+                selectedStartingLife = startingLife,
                 players = availablePlayers,
                 matchData = updatedMatch
             )
@@ -274,8 +280,15 @@ class BattleGridViewModel @Inject constructor(
         viewModelScope.launch {
             val newLife = life.coerceAtLeast(1)
             settingsRepository.saveStartingLife(newLife)
+
+            val updatedMatch = _matchState.value.matchData.copy(startingLife = newLife)
+            updateMatchUseCase(updatedMatch)
+
             _state.value = _state.value.copy(selectedStartingLife = newLife)
-            _matchState.value = _matchState.value.copy(selectedStartingLife = newLife)
+            _matchState.value = _matchState.value.copy(
+                selectedStartingLife = newLife,
+                matchData = updatedMatch
+            )
 
             _state.value.totalPlayers.forEach {
                 updatePlayerUseCase(it.copy(baseLife = newLife))
@@ -306,10 +319,12 @@ class BattleGridViewModel @Inject constructor(
     private fun restartMatch() {
         viewModelScope.launch {
             val currentState = _matchState.value
+            val startingLife = settingsRepository.getStartingLife()
+
             val updatedPlayers = currentState.players.map { player ->
                 player.copy(
-                    life = currentState.selectedStartingLife,
-                    baseLife = currentState.selectedStartingLife,
+                    life = startingLife,
+                    baseLife = startingLife,
                     counters = getDefaultCounterData(),
                     commanderDamageReceived = prepareCommanderDamage(
                         player = player,
@@ -327,6 +342,7 @@ class BattleGridViewModel @Inject constructor(
             )
 
             _matchState.value = currentState.copy(
+                selectedStartingLife = startingLife,
                 players = updatedPlayers,
                 winnerId = null
             )
@@ -339,9 +355,14 @@ class BattleGridViewModel @Inject constructor(
                     id = currentOpenMatch.id,
                     players = currentOpenMatch.players,
                     gameScheme = currentOpenMatch.gameScheme,
-                    createdAt = currentOpenMatch.createdAt
+                    createdAt = currentOpenMatch.createdAt,
+                    startingLife = startingLife
                 )
-                _matchState.value = _matchState.value.copy(matchData = currentMatch)
+                updateMatchUseCase(currentMatch)
+                _matchState.value = _matchState.value.copy(
+                    selectedStartingLife = startingLife,
+                    matchData = currentMatch
+                )
             }
         }
     }
