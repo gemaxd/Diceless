@@ -36,6 +36,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.manarimjesse.diceless.core.designsystem.dimens.Dimens
 import com.manarimjesse.diceless.features.history.components.HistoryResumedRow
 import com.manarimjesse.diceless.features.history.mvi.MatchHistoryActions
 import com.manarimjesse.diceless.features.history.mvi.MatchHistoryState
@@ -73,7 +74,7 @@ fun HistoryScreen(
                             }
                         ) {
                             Icon(
-                                modifier = Modifier.size(36.dp),
+                                modifier = Modifier.size(Dimens.IconSizeLarge),
                                 imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
                                 contentDescription = "Back"
                             )
@@ -110,9 +111,9 @@ fun HistoryContent(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .padding(horizontal = 24.dp)
+            .padding(horizontal = Dimens.PaddingExtraLarge)
     ) {
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(Dimens.SpacingDefault))
 
         Text(
             text = "REGISTRO",
@@ -122,7 +123,7 @@ fun HistoryContent(
             ),
             color = MaterialTheme.colorScheme.primary
         )
-        Spacer(modifier = Modifier.height(4.dp))
+        Spacer(modifier = Modifier.height(Dimens.SpacingExtraSmall))
         Text(
             text = "Partidas anteriores",
             style = MaterialTheme.typography.headlineMedium.copy(
@@ -130,23 +131,23 @@ fun HistoryContent(
             ),
             color = MaterialTheme.colorScheme.onBackground
         )
-        Spacer(modifier = Modifier.height(4.dp))
+        Spacer(modifier = Modifier.height(Dimens.SpacingExtraSmall))
         Text(
             text = "Confira o histórico e detalhes de todas as suas mesas.",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(Dimens.SpacingDefault))
 
         LazyColumn(
-            contentPadding = PaddingValues(vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            contentPadding = PaddingValues(vertical = Dimens.PaddingSmall),
+            verticalArrangement = Arrangement.spacedBy(Dimens.SpacingMedium)
         ) {
             items(state.matchList) { match ->
                 Card(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(20.dp),
+                    shape = RoundedCornerShape(Dimens.CornerRadiusDefault),
                     colors = CardDefaults.cardColors(
                         containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
                     ),

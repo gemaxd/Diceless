@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.manarimjesse.diceless.app.navigation.LocalNavigator
+import com.manarimjesse.diceless.core.designsystem.dimens.Dimens
 import com.manarimjesse.diceless.presentation.battlegrid.components.LifeSelectDynamicComponent
 import com.manarimjesse.diceless.presentation.battlegrid.components.dialog.GenericDialog
 import com.manarimjesse.diceless.presentation.battlegrid.components.life.CustomLifeInputter
@@ -70,7 +71,7 @@ fun SettingsScreen(
                             }
                         ) {
                             Icon(
-                                modifier = Modifier.size(36.dp),
+                                modifier = Modifier.size(Dimens.IconSizeLarge),
                                 imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
                                 contentDescription = "Back"
                             )
@@ -107,8 +108,8 @@ fun SettingsContent(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .padding(horizontal = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+            .padding(horizontal = Dimens.PaddingExtraLarge),
+        verticalArrangement = Arrangement.spacedBy(Dimens.SpacingDefault)
     ) {
         if (showCustomLifeInputter) {
             GenericDialog(
@@ -131,7 +132,7 @@ fun SettingsContent(
             )
         }
 
-        Spacer(modifier = Modifier.height(4.dp))
+        Spacer(modifier = Modifier.height(Dimens.SpacingExtraSmall))
 
         Text(
             text = "PREFERÊNCIAS",
@@ -154,20 +155,20 @@ fun SettingsContent(
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
 
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(Dimens.SpacingSmall))
 
         // Starting Life Card
         Card(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(20.dp),
+            shape = RoundedCornerShape(Dimens.CornerRadiusDefault),
             colors = CardDefaults.cardColors(
                 containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
             ),
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.1f))
         ) {
             Column(
-                modifier = Modifier.padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                modifier = Modifier.padding(Dimens.PaddingDefault),
+                verticalArrangement = Arrangement.spacedBy(Dimens.SpacingMedium)
             ) {
                 Text(
                     text = "Valores de vida",
@@ -197,7 +198,7 @@ fun SettingsContent(
         // Allow Self Commander Damage Card
         Card(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(20.dp),
+            shape = RoundedCornerShape(Dimens.CornerRadiusDefault),
             colors = CardDefaults.cardColors(
                 containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
             ),
@@ -206,7 +207,7 @@ fun SettingsContent(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(16.dp),
+                    .padding(Dimens.PaddingDefault),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
@@ -217,14 +218,14 @@ fun SettingsContent(
                             fontWeight = FontWeight.Bold
                         )
                     )
-                    Spacer(modifier = Modifier.height(4.dp))
+                    Spacer(modifier = Modifier.height(Dimens.SpacingExtraSmall))
                     Text(
                         text = "Permite marcar dano de comandante a si próprio.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
-                Spacer(modifier = Modifier.padding(4.dp))
+                Spacer(modifier = Modifier.padding(Dimens.PaddingExtraSmall))
                 Switch(
                     checked = state.allowSelfCommanderDamage,
                     onCheckedChange = {
@@ -237,7 +238,7 @@ fun SettingsContent(
         // Link Commander Damage to Life Card
         Card(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(20.dp),
+            shape = RoundedCornerShape(Dimens.CornerRadiusDefault),
             colors = CardDefaults.cardColors(
                 containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
             ),
@@ -246,7 +247,7 @@ fun SettingsContent(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(16.dp),
+                    .padding(Dimens.PaddingDefault),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
@@ -257,14 +258,14 @@ fun SettingsContent(
                             fontWeight = FontWeight.Bold
                         )
                     )
-                    Spacer(modifier = Modifier.height(4.dp))
+                    Spacer(modifier = Modifier.height(Dimens.SpacingExtraSmall))
                     Text(
                         text = "Dano de comandante reduz a vida além de acumular o dano.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
-                Spacer(modifier = Modifier.padding(4.dp))
+                Spacer(modifier = Modifier.padding(Dimens.PaddingExtraSmall))
                 Switch(
                     checked = state.linkCommanderDamageToLife,
                     onCheckedChange = {

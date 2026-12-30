@@ -22,14 +22,15 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -37,7 +38,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -49,6 +49,7 @@ import com.manarimjesse.diceless.R
 import com.manarimjesse.diceless.app.navigation.LocalNavigator
 import com.manarimjesse.diceless.app.navigation.ResultStore
 import com.manarimjesse.diceless.app.navigation.Route
+import com.manarimjesse.diceless.core.designsystem.dimens.Dimens
 import com.manarimjesse.diceless.core.designsystem.text.SplitStyleText
 import com.manarimjesse.diceless.features.common.theme.DicelessTheme
 
@@ -99,7 +100,7 @@ fun StartingAreaContent(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(24.dp),
+                .padding(Dimens.PaddingExtraLarge),
             verticalArrangement = Arrangement.SpaceBetween
         ) {
             Column(
@@ -107,11 +108,11 @@ fun StartingAreaContent(
             ) {
                 // Top Logo Row
                 Row(
-                    modifier = Modifier.fillMaxWidth().padding(top = 24.dp),
+                    modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Image(
-                        modifier = Modifier.size(48.dp),
+                        modifier = Modifier.size(Dimens.IconSizeMedium),
                         painter = if (isSystemInDarkTheme()) {
                             painterResource(id = R.drawable.diceless_light_icon)
                         } else {
@@ -120,35 +121,35 @@ fun StartingAreaContent(
                         contentDescription = "DiceLess Logo",
                         contentScale = ContentScale.Fit
                     )
-                    Spacer(modifier = Modifier.width(8.dp))
-
+                    Spacer(modifier = Modifier.width(Dimens.SpacingSmall))
                     SplitStyleText(
                         mainText = "DICELESS",
                         highlightText = "LESS",
                         mainStyle = MaterialTheme.typography.titleMedium.copy(
                             fontWeight = FontWeight.Light,
-                            letterSpacing = 2.sp,
+                            letterSpacing = Dimens.LetterSpacingHigh,
                             fontSize = 22.sp
                         ),
                         highlightStyle = MaterialTheme.typography.titleMedium.copy(
                             fontWeight = FontWeight.Bold,
-                            letterSpacing = 2.sp,
+                            letterSpacing = Dimens.LetterSpacingHigh,
                             fontSize = 22.sp
                         ),
                     )
                 }
 
-                Spacer(modifier = Modifier.height(48.dp))
+                Spacer(modifier = Modifier.height(Dimens.SpacingExtraLarge))
 
                 // Header Info
                 Text(
                     text = "MARCADOR DE VIDA",
-                    style = MaterialTheme.typography.labelMedium.copy(
+                    style = MaterialTheme.typography.labelSmall.copy(
                         fontWeight = FontWeight.Bold,
-                        letterSpacing = 1.5.sp
+                        letterSpacing = Dimens.LetterSpacingMedium
                     ),
                     color = MaterialTheme.colorScheme.primary
                 )
+                Spacer(modifier = Modifier.height(Dimens.SpacingExtraSmall))
                 Text(
                     text = "Pronto para jogar?",
                     style = MaterialTheme.typography.headlineLarge.copy(
@@ -156,18 +157,19 @@ fun StartingAreaContent(
                     ),
                     color = MaterialTheme.colorScheme.onBackground
                 )
+                Spacer(modifier = Modifier.height(Dimens.SpacingExtraSmall))
                 Text(
                     text = "Marque os pontos de vida da sua mesa.",
-                    style = MaterialTheme.typography.bodyLarge,
+                    style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
 
-                Spacer(modifier = Modifier.height(36.dp))
+                Spacer(modifier = Modifier.height(Dimens.SpacingExtraLarge))
 
                 // Continue Game Card
                 Card(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(15.dp),
+                    shape = RoundedCornerShape(Dimens.CornerRadiusLarge),
                     colors = CardDefaults.cardColors(
                         containerColor = if (isSystemInDarkTheme()) {
                             Color(0xFF2A2820)
@@ -187,7 +189,7 @@ fun StartingAreaContent(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(20.dp)
+                            .padding(Dimens.PaddingLarge)
                     ) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -214,7 +216,7 @@ fun StartingAreaContent(
                                                 .clip(RoundedCornerShape(3.dp))
                                                 .background(MaterialTheme.colorScheme.primary)
                                         )
-                                        Spacer(modifier = Modifier.width(6.dp))
+                                        Spacer(modifier = Modifier.width(Dimens.SpacingSmall))
                                         Text(
                                             text = "EM ANDAMENTO",
                                             style = MaterialTheme.typography.labelSmall.copy(
@@ -226,7 +228,7 @@ fun StartingAreaContent(
                                     }
                                 }
 
-                                Spacer(modifier = Modifier.height(12.dp))
+                                Spacer(modifier = Modifier.height(Dimens.SpacingMedium))
 
                                 Text(
                                     text = "Volte à partida",
@@ -236,7 +238,7 @@ fun StartingAreaContent(
                                     color = MaterialTheme.colorScheme.onBackground
                                 )
 
-                                Spacer(modifier = Modifier.height(4.dp))
+                                Spacer(modifier = Modifier.height(Dimens.SpacingExtraSmall))
 
                                 Text(
                                     text = "Retome de onde parou.",
@@ -259,17 +261,17 @@ fun StartingAreaContent(
                                     imageVector = Icons.Default.Favorite,
                                     contentDescription = null,
                                     tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.size(28.dp)
+                                    modifier = Modifier.size(Dimens.IconSizeMedium)
                                 )
                             }
                         }
 
-                        Spacer(modifier = Modifier.height(20.dp))
+                        Spacer(modifier = Modifier.height(Dimens.SpacingLarge))
 
                         // Continue Button
                         Button(
                             modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(30),
+                            shape = RoundedCornerShape(Dimens.CornerRadiusMedium),
                             onClick = onContinue,
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = MaterialTheme.colorScheme.primary,
@@ -277,10 +279,16 @@ fun StartingAreaContent(
                             )
                         ) {
                             Row(
-                                modifier = Modifier.padding(vertical = 4.dp),
+                                modifier = Modifier.padding(vertical = Dimens.PaddingExtraSmall),
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.Center
                             ) {
+                                Icon(
+                                    imageVector = Icons.Default.PlayArrow,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(Dimens.IconSizeDefault)
+                                )
+                                Spacer(modifier = Modifier.width(Dimens.SpacingSmall))
                                 Text(
                                     text = "Continuar partida",
                                     style = MaterialTheme.typography.titleMedium.copy(
@@ -291,22 +299,42 @@ fun StartingAreaContent(
                                 Icon(
                                     imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                                     contentDescription = null,
-                                    modifier = Modifier.size(20.dp)
+                                    modifier = Modifier.size(Dimens.IconSizeDefault)
                                 )
                             }
                         }
                     }
                 }
 
-                Spacer(modifier = Modifier.height(24.dp))
+                Spacer(modifier = Modifier.height(Dimens.SpacingSmall))
 
-                ShortcutItem(
-                    icon = Icons.Filled.Star,
-                    title = "Nova partida",
-                    onClick = onStartNewGame
-                )
+                // New Game Outlined Button / Card
+                OutlinedButton(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(Dimens.CornerRadiusDefault),
+                    onClick = onStartNewGame,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.3f)),
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        contentColor = MaterialTheme.colorScheme.onBackground
+                    )
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = Dimens.PaddingMedium),
+                        horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "Nova partida",
+                            style = MaterialTheme.typography.titleMedium.copy(
+                                fontWeight = FontWeight.Bold
+                            )
+                        )
+                    }
+                }
 
-                Spacer(modifier = Modifier.height(24.dp))
+                Spacer(modifier = Modifier.height(Dimens.SpacingExtraLarge))
 
                 // Shortcuts Section
                 Text(
@@ -318,7 +346,7 @@ fun StartingAreaContent(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
 
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(Dimens.SpacingMedium))
 
                 // Shortcut Item: History
                 ShortcutItem(
@@ -327,7 +355,7 @@ fun StartingAreaContent(
                     onClick = onHistory
                 )
 
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(Dimens.SpacingSmall))
 
                 // Shortcut Item: Settings
                 ShortcutItem(
@@ -341,7 +369,7 @@ fun StartingAreaContent(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(bottom = 8.dp),
+                    .padding(bottom = Dimens.PaddingSmall),
                 contentAlignment = Alignment.Center
             ) {
                 Box(
@@ -358,7 +386,7 @@ fun StartingAreaContent(
 
 @Composable
 fun ShortcutItem(
-    icon: ImageVector,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
     title: String,
     onClick: () -> Unit
 ) {
@@ -366,22 +394,22 @@ fun ShortcutItem(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick),
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(Dimens.CornerRadiusMedium),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.background.copy(alpha = 0.5f)
         ),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.1f))
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp),
+                .padding(Dimens.PaddingDefault),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(
                 modifier = Modifier
                     .size(36.dp)
-                    .clip(RoundedCornerShape(10.dp))
+                    .clip(RoundedCornerShape(Dimens.CornerRadiusSmall))
                     .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)),
                 contentAlignment = Alignment.Center
             ) {
@@ -389,10 +417,10 @@ fun ShortcutItem(
                     imageVector = icon,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(20.dp)
+                    modifier = Modifier.size(Dimens.IconSizeDefault)
                 )
             }
-            Spacer(modifier = Modifier.width(16.dp))
+            Spacer(modifier = Modifier.width(Dimens.SpacingDefault))
             Text(
                 text = title,
                 style = MaterialTheme.typography.bodyLarge.copy(
@@ -405,7 +433,7 @@ fun ShortcutItem(
                 imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(20.dp)
+                modifier = Modifier.size(Dimens.IconSizeDefault)
             )
         }
     }

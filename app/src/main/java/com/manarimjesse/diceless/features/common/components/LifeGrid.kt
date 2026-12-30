@@ -1,6 +1,5 @@
 package com.manarimjesse.diceless.features.common.components
 
-import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -25,6 +24,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.manarimjesse.diceless.domain.model.enums.RotationEnum
@@ -52,6 +52,9 @@ fun LifeGrid(
         modifier = Modifier.clip(RoundedCornerShape(roundedCorner)),
         rotation = rotation
     ) {
+        val hasImage = !playerData.backgroundProfile?.imageUri.isNullOrEmpty()
+        val playerColor = Color(playerData.backgroundProfile?.backgroundColor ?: randomColor())
+
         AsyncImage(
             modifier = Modifier.fillMaxSize(),
             model = playerData.backgroundProfile?.imageUri,
@@ -60,30 +63,23 @@ fun LifeGrid(
             alignment = Alignment.Center
         )
 
-        val gradientBrush = if (isVertical) {
-            Brush.horizontalGradient(
-                colors = listOf(
-                    Color.Black.copy(alpha = 0.7f),
-                    if (playerData.backgroundProfile?.imageUri.isNullOrEmpty()) {
-                        Color(
-                            playerData.backgroundProfile?.backgroundColor ?: randomColor()
-                        )
-                    } else Color.Transparent,
-                    Color.Black.copy(alpha = 0.7f)
+        val gradientBrush = if (hasImage) {
+            Brush.verticalGradient(
+                colorStops = arrayOf(
+                    0.0f to MaterialTheme.colorScheme.background.copy(alpha = 0.45f),
+                    0.3f to Color.Transparent,
+                    0.7f to Color.Transparent,
+                    1.0f to MaterialTheme.colorScheme.background.copy(alpha = 0.45f)
                 ),
-                startX = 0f,
-                endX = Float.POSITIVE_INFINITY
+                startY = 0f,
+                endY = Float.POSITIVE_INFINITY
             )
         } else {
             Brush.verticalGradient(
                 colors = listOf(
-                    Color.Black.copy(alpha = if (rotation == RotationEnum.NONE) 1f else 0.7f),
-                    if (playerData.backgroundProfile?.imageUri.isNullOrEmpty()) {
-                        Color(
-                            playerData.backgroundProfile?.backgroundColor ?: randomColor()
-                        )
-                    } else Color.Transparent,
-                    Color.Black.copy(alpha = if (rotation == RotationEnum.NONE) 1f else 0.7f)
+                    playerColor.copy(alpha = 0.85f),
+                    playerColor,
+                    playerColor.copy(alpha = 0.85f)
                 ),
                 startY = 0f,
                 endY = Float.POSITIVE_INFINITY
@@ -131,12 +127,13 @@ fun LifeGrid(
                 .align(increaseAlign)
         )
 
-        val fontSizeScale = if (isVertical) 1.5 else 2.0
+        val fontSizeScale = if (isVertical) 1.25 else 2.5
         Text(
             modifier = Modifier.align(Alignment.Center),
             text = "${playerData.getCorrectLifeValue(isCmdDamageLinked)}",
             style = MaterialTheme.typography.displayLarge.copy(
-                fontSize = MaterialTheme.typography.displayLarge.fontSize * fontSizeScale
+                fontSize = MaterialTheme.typography.displayLarge.fontSize * fontSizeScale,
+                fontWeight = FontWeight.SemiBold
             ),
             color = Color.White
         )

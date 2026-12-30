@@ -21,8 +21,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.manarimjesse.diceless.core.designsystem.dimens.Dimens
 import com.manarimjesse.diceless.features.history.components.MatchHistoryContent
 import com.manarimjesse.diceless.features.history.components.MatchHistorySkeleton
 import com.manarimjesse.diceless.features.history.mvi.MatchHistoryActions
@@ -61,7 +61,7 @@ fun HistoryDetailScreen(
                             }
                         ) {
                             Icon(
-                                modifier = Modifier.size(36.dp),
+                                modifier = Modifier.size(Dimens.IconSizeLarge),
                                 imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
                                 contentDescription = "Back"
                             )
