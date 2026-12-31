@@ -55,4 +55,14 @@
     <string name="commander_damage_increase_cd">Aumentar dano de commander</string>
     <string name="commander_damage_decrease_cd">Diminuir dano de commander</string>
     <string name="commander_damage_empty">Sem oponentes</string>
+
+    <!-- Counters Grid -->
+    <string name="counters_header">MARCADORES</string>
+    <string name="counters_section_avatar">Alterar avatar</string>
+    <string name="counters_section_active">Modificadores ativos</string>
+    <string name="counters_section_available">Modificadores disponíveis</string>
+    <string name="counters_action_search_image">Buscar imagem</string>
+    <string name="counters_action_load_profile">Carregar perfil</string>
+    <string name="counters_increase_cd">Aumentar marcador</string>
+    <string name="counters_decrease_cd">Diminuir marcador</string>
 </resources>

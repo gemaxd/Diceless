@@ -55,7 +55,12 @@ fun RegularHorizontalPagerContent(
                     }
                 }
             }
-            0 -> CountersGrid(playerData, rotation, onAction)
+            0 -> CountersGrid(
+                playerData = playerData,
+                rotationEnum = rotation,
+                onAction = onAction,
+                isVisible = verticalPagerState.settledPage == 0
+            )
         }
     }
 }
@@ -89,7 +94,12 @@ fun InvertedHorizontalPagerContent(
                     }
                 }
             }
-            1 -> CountersGrid(playerData, rotation, onAction)
+            1 -> CountersGrid(
+                playerData = playerData,
+                rotationEnum = rotation,
+                onAction = onAction,
+                isVisible = verticalPagerState.settledPage == 1
+            )
         }
     }
 }

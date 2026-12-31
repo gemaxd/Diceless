@@ -53,7 +53,12 @@ fun VerticalRightPagerContent(
                     }
                 }
             }
-            1 -> CountersGrid(playerData, rotation, onAction)
+            1 -> CountersGrid(
+                playerData = playerData,
+                rotationEnum = rotation,
+                onAction = onAction,
+                isVisible = horizontalPagerState.settledPage == 1
+            )
         }
     }
 }
@@ -73,7 +78,12 @@ fun VerticalLeftPagerContent(
         modifier = Modifier.fillMaxSize()
     ) { page ->
         when (page) {
-            0 -> CountersGrid(playerData, rotation, onAction)
+            0 -> CountersGrid(
+                playerData = playerData,
+                rotationEnum = rotation,
+                onAction = onAction,
+                isVisible = horizontalPagerState.settledPage == 0
+            )
             1 -> {
                 VerticalPager(
                     state = verticalPagerState,

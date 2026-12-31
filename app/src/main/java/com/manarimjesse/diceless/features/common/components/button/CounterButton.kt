@@ -1,38 +1,52 @@
 package com.manarimjesse.diceless.presentation.battlegrid.components.button
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
+import android.content.res.Configuration
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.manarimjesse.diceless.domain.model.enums.RotationEnum
+import com.manarimjesse.diceless.R
+import com.manarimjesse.diceless.core.designsystem.dimens.Dimens
+import com.manarimjesse.diceless.core.designsystem.text.DiceLessTextStyle.CellValue
 import com.manarimjesse.diceless.domain.model.CounterData
-import com.manarimjesse.diceless.domain.model.CounterIconType
 import com.manarimjesse.diceless.domain.model.CounterIcon
+import com.manarimjesse.diceless.domain.model.CounterIconType
+import com.manarimjesse.diceless.domain.model.enums.RotationEnum
+import com.manarimjesse.diceless.features.common.theme.DicelessTheme
 
 @Composable
 fun CounterControlButton(
+    modifier: Modifier = Modifier,
     rotationEnum: RotationEnum = RotationEnum.NONE,
     counter: CounterData,
     onToggle: () -> Unit = {},
     onIncrement: () -> Unit = {},
     onDecrement: () -> Unit = {}
 ) {
-    if(counter.isToggle().not()){
+    if (counter.isToggle().not()) {
         CounterControlForm(
+            modifier = modifier,
             rotationEnum = rotationEnum,
             counter = counter,
             onIncrement = onIncrement,
@@ -40,6 +54,7 @@ fun CounterControlButton(
         )
     } else {
         CounterToggleForm(
+            modifier = modifier,
             rotationEnum = rotationEnum,
             counter = counter,
             onToggle = onToggle
@@ -49,161 +64,201 @@ fun CounterControlButton(
 
 @Composable
 fun CounterControlForm(
+    modifier: Modifier = Modifier,
     rotationEnum: RotationEnum = RotationEnum.NONE,
     counter: CounterData,
     onIncrement: () -> Unit = {},
     onDecrement: () -> Unit = {}
 ) {
-    Box(
-        contentAlignment = Alignment.Center
-    ){
-        val iconTint = counter.value?.let { value ->
-            if (value > 0) Color.LightGray else Color.Black
-        } ?: Color.Black
+    val value = counter.value ?: 0
+    val isActive = value > 0
 
-        CounterIcon(
-            iconType = counter.iconType,
-            modifier = Modifier.rotate(rotationEnum.degrees),
-            tint = iconTint
-        )
+    val borderColor = if (isActive) {
+        MaterialTheme.colorScheme.primary.copy(alpha = 0.55f)
+    } else {
+        MaterialTheme.colorScheme.outline.copy(alpha = 0.14f)
+    }
 
-        counter.value?.let { value ->
-            if (value > 0){
-                Text(
-                    modifier = Modifier.rotate(rotationEnum.degrees),
-                    text = value.toString(),
-                    fontWeight = FontWeight.Black
+    val iconTint = if (isActive) {
+        MaterialTheme.colorScheme.primary
+    } else {
+        MaterialTheme.colorScheme.onSurfaceVariant
+    }
+
+    val valueColor = if (isActive) {
+        MaterialTheme.colorScheme.onSurface
+    } else {
+        MaterialTheme.colorScheme.onSurfaceVariant
+    }
+
+    val buttonColors = IconButtonDefaults.iconButtonColors(
+        containerColor = MaterialTheme.colorScheme.primaryContainer,
+        contentColor = MaterialTheme.colorScheme.primary
+    )
+
+    Card(
+        modifier = modifier.rotate(rotationEnum.degrees),
+        shape = RoundedCornerShape(Dimens.CornerRadiusMedium),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceVariant
+        ),
+        border = BorderStroke(1.dp, borderColor)
+    ) {
+        Row(
+            modifier = Modifier.padding(
+                horizontal = Dimens.PaddingSmall,
+                vertical = Dimens.PaddingExtraSmall
+            ),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Dimens.SpacingExtraSmall)
+        ) {
+            IconButton(
+                modifier = Modifier.size(28.dp),
+                colors = buttonColors,
+                onClick = onDecrement
+            ) {
+                Icon(
+                    modifier = Modifier.size(Dimens.IconSizeDefault),
+                    imageVector = Icons.Default.KeyboardArrowDown,
+                    contentDescription = stringResource(R.string.counters_decrease_cd)
                 )
             }
-        }
 
-        when(rotationEnum){
-            RotationEnum.NONE, RotationEnum.INVERTED -> {
-                Column(
-                    modifier = Modifier.rotate(rotationEnum.degrees)
-                ) {
-                    IconButton(
-                        onClick = {
-                            onIncrement.invoke()
-                        }
-                    ) {
-                        Icon(Icons.Default.KeyboardArrowUp, contentDescription = null)
-                    }
-                    IconButton(
-                        onClick = {
-                            onDecrement.invoke()
-                        }
-                    ) {
-                        Icon(Icons.Default.KeyboardArrowDown, contentDescription = null)
-                    }
-                }
+            CounterIcon(
+                iconType = counter.iconType,
+                modifier = Modifier.size(Dimens.IconSizeDefault),
+                tint = iconTint
+            )
+
+            Text(
+                modifier = Modifier.widthIn(min = 24.dp),
+                text = value.toString(),
+                style = CellValue,
+                color = valueColor,
+                textAlign = TextAlign.Center,
+                maxLines = 1
+            )
+
+            IconButton(
+                modifier = Modifier.size(28.dp),
+                colors = buttonColors,
+                onClick = onIncrement
+            ) {
+                Icon(
+                    modifier = Modifier.size(Dimens.IconSizeDefault),
+                    imageVector = Icons.Default.KeyboardArrowUp,
+                    contentDescription = stringResource(R.string.counters_increase_cd)
+                )
             }
-            RotationEnum.LEFT -> {}
-            RotationEnum.RIGHT -> {}
         }
     }
 }
 
 @Composable
 fun CounterToggleForm(
+    modifier: Modifier = Modifier,
     rotationEnum: RotationEnum = RotationEnum.NONE,
     counter: CounterData,
     onToggle: () -> Unit = {}
-){
-    val counterColors = counter.toggleValue?.let { value ->
-        if (value)
-            Pair(Color.Yellow, Color.Black)
-        else
-            Pair(Color.Black, Color.Transparent)
-    } ?: Pair(Color.Black, Color.Transparent)
+) {
+    val isToggled = counter.toggleValue == true
 
-    when(rotationEnum){
-        RotationEnum.NONE, RotationEnum.INVERTED -> {
-            Box(
-                modifier = Modifier
-                    .background(color = counterColors.second)
-                    .padding(vertical = 8.dp),
-                contentAlignment = Alignment.Center
-            ){
-                IconButton(
-                    modifier = Modifier.rotate(rotationEnum.degrees),
-                    onClick = {
-                        onToggle.invoke()
-                    }
-                ) {
-                    CounterIcon(
-                        iconType = counter.iconType,
-                        tint = counterColors.first
-                    )
-                }
-            }
-        }
-        RotationEnum.LEFT -> {}
-        RotationEnum.RIGHT -> {}
+    val containerColor = if (isToggled) {
+        MaterialTheme.colorScheme.primaryContainer
+    } else {
+        MaterialTheme.colorScheme.surfaceVariant
     }
 
+    val borderColor = if (isToggled) {
+        MaterialTheme.colorScheme.primary.copy(alpha = 0.65f)
+    } else {
+        MaterialTheme.colorScheme.outline.copy(alpha = 0.14f)
+    }
+
+    val iconTint = if (isToggled) {
+        MaterialTheme.colorScheme.primary
+    } else {
+        MaterialTheme.colorScheme.onSurfaceVariant
+    }
+
+    Card(
+        modifier = modifier.rotate(rotationEnum.degrees),
+        onClick = onToggle,
+        shape = RoundedCornerShape(Dimens.CornerRadiusMedium),
+        colors = CardDefaults.cardColors(
+            containerColor = containerColor
+        ),
+        border = BorderStroke(1.dp, borderColor)
+    ) {
+        Row(
+            modifier = Modifier.padding(
+                horizontal = Dimens.PaddingMedium,
+                vertical = Dimens.PaddingSmall
+            ),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center
+        ) {
+            CounterIcon(
+                iconType = counter.iconType,
+                modifier = Modifier.size(Dimens.IconSizeDefault),
+                tint = iconTint
+            )
+        }
+    }
 }
 
-@Preview(showBackground = true)
+@Preview(name = "Counter Control Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
-fun PreviewCounterControlButton(){
-    CounterControlButton(
-        counter = CounterData(
-            id = "first",
-            iconType = CounterIconType.CITY_BLESS,
-            value = 1
-        ),
-        onToggle = {},
-        onIncrement = {},
-        onDecrement = {}
-    )
+fun PreviewCounterControlButton() {
+    DicelessTheme(darkTheme = true) {
+        CounterControlButton(
+            counter = CounterData(
+                id = "first",
+                iconType = CounterIconType.EXPERIENCE,
+                value = 10
+            )
+        )
+    }
 }
 
-@Preview(showBackground = true)
+@Preview(name = "Counter Control Light", uiMode = Configuration.UI_MODE_NIGHT_NO)
 @Composable
-fun PreviewCounterControlButtonInverted(){
-    CounterControlButton(
-        rotationEnum = RotationEnum.INVERTED,
-        counter = CounterData(
-            id = "first",
-            iconType = CounterIconType.CITY_BLESS,
-            value = 1
-        ),
-        onToggle = {},
-        onIncrement = {},
-        onDecrement = {}
-    )
+fun PreviewCounterControlButtonInverted() {
+    DicelessTheme(darkTheme = false) {
+        CounterControlButton(
+            counter = CounterData(
+                id = "first",
+                iconType = CounterIconType.EXPERIENCE,
+                value = 0
+            )
+        )
+    }
 }
 
-@Preview(showBackground = true)
+@Preview(name = "Counter Toggle Active (Dark)", uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
-fun PreviewCounterToggleButton(){
-    CounterControlButton(
-        counter = CounterData(
-            id = "first",
-            iconType = CounterIconType.CITY_BLESS,
-            value = 1,
-            toggleValue = false
-        ),
-        onToggle = {},
-        onIncrement = {},
-        onDecrement = {}
-    )
+fun PreviewCounterToggleButton() {
+    DicelessTheme(darkTheme = true) {
+        CounterControlButton(
+            counter = CounterData(
+                id = "first",
+                iconType = CounterIconType.CITY_BLESS,
+                toggleValue = true
+            )
+        )
+    }
 }
 
-@Preview(showBackground = true)
+@Preview(name = "Counter Toggle Inactive (Light)", uiMode = Configuration.UI_MODE_NIGHT_NO)
 @Composable
-fun PreviewCounterToggleButtonInverted(){
-    CounterControlButton(
-        rotationEnum = RotationEnum.INVERTED,
-        counter = CounterData(
-            id = "first",
-            iconType = CounterIconType.CITY_BLESS,
-            value = 1,
-            toggleValue = false
-        ),
-        onToggle = {},
-        onIncrement = {},
-        onDecrement = {}
-    )
+fun PreviewCounterToggleButtonInverted() {
+    DicelessTheme(darkTheme = false) {
+        CounterControlButton(
+            counter = CounterData(
+                id = "first",
+                iconType = CounterIconType.CITY_BLESS,
+                toggleValue = false
+            )
+        )
+    }
 }
