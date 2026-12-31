@@ -65,4 +65,12 @@
     <string name="counters_action_load_profile">Carregar perfil</string>
     <string name="counters_increase_cd">Aumentar marcador</string>
     <string name="counters_decrease_cd">Diminuir marcador</string>
+
+    <!-- Middle Menu -->
+    <string name="middle_menu_expand_cd">Abrir menu</string>
+    <string name="middle_menu_collapse_cd">Fechar menu</string>
+    <string name="middle_menu_history_cd">Histórico</string>
+    <string name="middle_menu_restart_cd">Reiniciar partida</string>
+    <string name="middle_menu_settings_cd">Configurações</string>
+    <string name="middle_menu_schemes_cd">Alterar layout da mesa</string>
 </resources>

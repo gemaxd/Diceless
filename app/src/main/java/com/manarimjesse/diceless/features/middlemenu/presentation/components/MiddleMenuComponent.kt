@@ -13,8 +13,8 @@ import com.manarimjesse.diceless.domain.match.reducer.MatchState
 import com.manarimjesse.diceless.domain.model.MenuItem
 import com.manarimjesse.diceless.domain.model.extension.getIconButton
 import com.manarimjesse.diceless.features.battlegrid.mvi.BattleGridActions
-import com.manarimjesse.diceless.presentation.battlegrid.components.MiddleMenu
-import com.manarimjesse.diceless.presentation.battlegrid.components.MiddleMenuSolo
+import com.manarimjesse.diceless.features.common.components.MiddleMenu
+import com.manarimjesse.diceless.features.common.components.MiddleMenuSolo
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
