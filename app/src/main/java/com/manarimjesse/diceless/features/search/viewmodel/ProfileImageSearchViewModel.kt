@@ -1,6 +1,7 @@
 package com.manarimjesse.diceless.features.search.viewmodel
 
 import androidx.lifecycle.viewModelScope
+import com.manarimjesse.diceless.core.extensions.removeSpecialCharacters
 import com.manarimjesse.diceless.core.viewmodel.BaseViewModel
 import com.manarimjesse.diceless.domain.model.PlayerData
 import com.manarimjesse.diceless.domain.model.ScryfallCard
@@ -49,7 +50,7 @@ class ProfileImageSearchViewModel @Inject constructor(
     }
 
     fun querySearchForCards(query: String) {
-        val q = query.trim()
+        val q = query.trim().removeSpecialCharacters()
         if (q.isBlank()) {
             searchJob?.cancel()
             updateUiState {

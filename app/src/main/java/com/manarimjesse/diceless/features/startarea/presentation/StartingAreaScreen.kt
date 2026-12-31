@@ -31,6 +31,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -56,7 +57,6 @@ import com.manarimjesse.diceless.features.common.theme.DicelessTheme
 
 @Composable
 fun StartingAreaScreen(
-    resultStore: ResultStore,
     viewModel: StartingAreaViewModel = hiltViewModel()
 ){
     val navigator = LocalNavigator.current
@@ -94,293 +94,52 @@ fun StartingAreaContent(
     onHistory: () -> Unit = {},
     onOptions: () -> Unit = {}
 ){
-    Surface(
-        modifier = Modifier.fillMaxSize(),
-        color = MaterialTheme.colorScheme.background
-    ) {
+    Scaffold(
+        topBar = {
+            StarterAreaTopBar(
+                modifier = Modifier.padding(all = Dimens.PaddingDefault)
+            )
+        }
+    ) { paddingValues ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(Dimens.PaddingExtraLarge),
+                .padding(paddingValues),
             verticalArrangement = Arrangement.SpaceBetween
         ) {
             Column(
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth().padding(horizontal = Dimens.PaddingDefault)
             ) {
-                // Top Logo Row
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Image(
-                        modifier = Modifier.size(Dimens.IconSizeMedium),
-                        painter = if (isSystemInDarkTheme()) {
-                            painterResource(id = R.drawable.diceless_light_icon)
-                        } else {
-                            painterResource(id = R.drawable.diceless_dark_icon)
-                        },
-                        contentDescription = "DiceLess Logo",
-                        contentScale = ContentScale.Fit
-                    )
-                    Spacer(modifier = Modifier.width(Dimens.SpacingSmall))
-                    SplitStyleText(
-                        mainText = "DICELESS",
-                        highlightText = "LESS",
-                        mainStyle = MaterialTheme.typography.titleMedium.copy(
-                            fontWeight = FontWeight.Light,
-                            letterSpacing = Dimens.LetterSpacingHigh,
-                            fontSize = 22.sp
-                        ),
-                        highlightStyle = MaterialTheme.typography.titleMedium.copy(
-                            fontWeight = FontWeight.Bold,
-                            letterSpacing = Dimens.LetterSpacingHigh,
-                            fontSize = 22.sp
-                        ),
-                    )
-                }
-
                 Spacer(modifier = Modifier.height(Dimens.SpacingExtraLarge))
 
                 // Header Info
-                Text(
-                    text = stringResource(R.string.start_area_subtitle_life_marker),
-                    style = MaterialTheme.typography.labelSmall.copy(
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = Dimens.LetterSpacingMedium
-                    ),
-                    color = MaterialTheme.colorScheme.primary
-                )
-                Spacer(modifier = Modifier.height(Dimens.SpacingExtraSmall))
-                Text(
-                    text = stringResource(R.string.start_area_title_ready_to_play),
-                    style = MaterialTheme.typography.headlineLarge.copy(
-                        fontWeight = FontWeight.Bold
-                    ),
-                    color = MaterialTheme.colorScheme.onBackground
-                )
-                Spacer(modifier = Modifier.height(Dimens.SpacingExtraSmall))
-                Text(
-                    text = stringResource(R.string.start_area_description_mark_life),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                StarterAreaHeader()
 
                 Spacer(modifier = Modifier.height(Dimens.SpacingExtraLarge))
 
                 // Continue Game Card
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(Dimens.CornerRadiusLarge),
-                    colors = CardDefaults.cardColors(
-                        containerColor = if (isSystemInDarkTheme()) {
-                            Color(0xFF2A2820)
-                        } else {
-                            Color(0xFFFFFAED)
-                        }
-                    ),
-                    border = BorderStroke(
-                        width = 1.dp,
-                        color = if (isSystemInDarkTheme()) {
-                            Color(0xFF4A4530)
-                        } else {
-                            Color(0xFFF3E5AB)
-                        }
-                    )
-                ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(Dimens.PaddingLarge)
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.Top
-                        ) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                // Badge
-                                Surface(
-                                    shape = RoundedCornerShape(12.dp),
-                                    color = if (isSystemInDarkTheme()) {
-                                        Color(0xFF4A4530)
-                                    } else {
-                                        Color(0xFFFDF0CD)
-                                    }
-                                ) {
-                                    Row(
-                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        Box(
-                                            modifier = Modifier
-                                                .size(6.dp)
-                                                .clip(RoundedCornerShape(3.dp))
-                                                .background(MaterialTheme.colorScheme.primary)
-                                        )
-                                        Spacer(modifier = Modifier.width(Dimens.SpacingSmall))
-                                        Text(
-                                            text = stringResource(R.string.start_area_badge_in_progress),
-                                            style = MaterialTheme.typography.labelSmall.copy(
-                                                fontWeight = FontWeight.Bold,
-                                                fontSize = 10.sp
-                                            ),
-                                            color = MaterialTheme.colorScheme.onSurface
-                                        )
-                                    }
-                                }
-
-                                Spacer(modifier = Modifier.height(Dimens.SpacingMedium))
-
-                                Text(
-                                    text = stringResource(R.string.start_area_card_title_resume_match),
-                                    style = MaterialTheme.typography.titleLarge.copy(
-                                        fontWeight = FontWeight.Bold
-                                    ),
-                                    color = MaterialTheme.colorScheme.onBackground
-                                )
-
-                                Spacer(modifier = Modifier.height(Dimens.SpacingExtraSmall))
-
-                                Text(
-                                    text = stringResource(R.string.start_area_card_desc_resume_match),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-
-                            // Decorative circle / icon
-                            Box(
-                                modifier = Modifier
-                                    .size(64.dp)
-                                    .clip(RoundedCornerShape(32.dp))
-                                    .background(
-                                        if (isSystemInDarkTheme()) Color(0xFF3A3525) else Color(0xFFF4E8C1)
-                                    ),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Favorite,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.size(Dimens.IconSizeMedium)
-                                )
-                            }
-                        }
-
-                        Spacer(modifier = Modifier.height(Dimens.SpacingLarge))
-
-                        // Continue Button
-                        Button(
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(Dimens.CornerRadiusMedium),
-                            onClick = onContinue,
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = MaterialTheme.colorScheme.primary,
-                                contentColor = MaterialTheme.colorScheme.onPrimary
-                            )
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(vertical = Dimens.PaddingExtraSmall),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.Center
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.PlayArrow,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(Dimens.IconSizeDefault)
-                                )
-                                Spacer(modifier = Modifier.width(Dimens.SpacingSmall))
-                                Text(
-                                    text = stringResource(R.string.start_area_button_continue_match),
-                                    style = MaterialTheme.typography.titleMedium.copy(
-                                        fontWeight = FontWeight.Bold
-                                    )
-                                )
-                                Spacer(modifier = Modifier.weight(1f))
-                                Icon(
-                                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(Dimens.IconSizeDefault)
-                                )
-                            }
-                        }
-                    }
-                }
+                StarterAreaContinueCard(
+                    onContinue = onContinue
+                )
 
                 Spacer(modifier = Modifier.height(Dimens.SpacingSmall))
 
                 // New Game Outlined Button / Card
-                OutlinedButton(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(Dimens.CornerRadiusDefault),
-                    onClick = onStartNewGame,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.3f)),
-                    colors = ButtonDefaults.outlinedButtonColors(
-                        contentColor = MaterialTheme.colorScheme.onBackground
-                    )
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = Dimens.PaddingMedium),
-                        horizontalArrangement = Arrangement.Center,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = stringResource(R.string.start_area_button_new_match),
-                            style = MaterialTheme.typography.titleMedium.copy(
-                                fontWeight = FontWeight.Bold
-                            )
-                        )
-                    }
-                }
+                StarterAreaNewGameCard(
+                    onStartNewGame = onStartNewGame
+                )
 
                 Spacer(modifier = Modifier.height(Dimens.SpacingExtraLarge))
 
                 // Shortcuts Section
-                Text(
-                    text = stringResource(R.string.start_area_header_shortcuts),
-                    style = MaterialTheme.typography.labelSmall.copy(
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = Dimens.LetterSpacingMedium
-                    ),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-
-                Spacer(modifier = Modifier.height(Dimens.SpacingMedium))
-
-                // Shortcut Item: History
-                ShortcutItem(
-                    icon = Icons.AutoMirrored.Filled.List,
-                    title = stringResource(R.string.start_area_shortcut_history),
-                    onClick = onHistory
-                )
-
-                Spacer(modifier = Modifier.height(Dimens.SpacingSmall))
-
-                // Shortcut Item: Settings
-                ShortcutItem(
-                    icon = Icons.Default.Settings,
-                    title = stringResource(R.string.start_area_shortcut_settings),
-                    onClick = onOptions
+                StarterAreaShortcuts(
+                    onHistory = onHistory,
+                    onOptions = onOptions
                 )
             }
 
             // Bottom indicator
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(bottom = Dimens.PaddingSmall),
-                contentAlignment = Alignment.Center
-            ) {
-                Box(
-                    modifier = Modifier
-                        .width(100.dp)
-                        .height(4.dp)
-                        .clip(RoundedCornerShape(2.dp))
-                        .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f))
-                )
-            }
+            StarterAreaBottomIndicator()
         }
     }
 }
@@ -437,6 +196,295 @@ fun ShortcutItem(
                 modifier = Modifier.size(Dimens.IconSizeDefault)
             )
         }
+    }
+}
+
+@Composable
+private fun StarterAreaTopBar(modifier: Modifier = Modifier){
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Image(
+            modifier = Modifier.size(Dimens.IconSizeMedium),
+            painter = if (isSystemInDarkTheme()) {
+                painterResource(id = R.drawable.diceless_light_icon)
+            } else {
+                painterResource(id = R.drawable.diceless_dark_icon)
+            },
+            contentDescription = "DiceLess Logo",
+            contentScale = ContentScale.Fit
+        )
+        Spacer(modifier = Modifier.width(Dimens.SpacingSmall))
+        SplitStyleText(
+            mainText = "DICELESS",
+            highlightText = "LESS",
+            mainStyle = MaterialTheme.typography.titleMedium.copy(
+                fontWeight = FontWeight.Light,
+                letterSpacing = Dimens.LetterSpacingHigh,
+                fontSize = 22.sp
+            ),
+            highlightStyle = MaterialTheme.typography.titleMedium.copy(
+                fontWeight = FontWeight.Bold,
+                letterSpacing = Dimens.LetterSpacingHigh,
+                fontSize = 22.sp
+            ),
+        )
+    }
+}
+
+@Composable
+private fun StarterAreaHeader(){
+    Column {
+        Text(
+            text = stringResource(R.string.start_area_subtitle_life_marker),
+            style = MaterialTheme.typography.labelSmall.copy(
+                fontWeight = FontWeight.Bold,
+                letterSpacing = Dimens.LetterSpacingMedium
+            ),
+            color = MaterialTheme.colorScheme.primary
+        )
+        Spacer(modifier = Modifier.height(Dimens.SpacingExtraSmall))
+        Text(
+            text = stringResource(R.string.start_area_title_ready_to_play),
+            style = MaterialTheme.typography.headlineLarge.copy(
+                fontWeight = FontWeight.Bold
+            ),
+            color = MaterialTheme.colorScheme.onBackground
+        )
+        Spacer(modifier = Modifier.height(Dimens.SpacingExtraSmall))
+        Text(
+            text = stringResource(R.string.start_area_description_mark_life),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+@Composable
+private fun StarterAreaContinueCard(
+    onContinue: () -> Unit = {},
+){
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(Dimens.CornerRadiusLarge),
+        colors = CardDefaults.cardColors(
+            containerColor = if (isSystemInDarkTheme()) {
+                Color(0xFF2A2820)
+            } else {
+                Color(0xFFFFFAED)
+            }
+        ),
+        border = BorderStroke(
+            width = 1.dp,
+            color = if (isSystemInDarkTheme()) {
+                Color(0xFF4A4530)
+            } else {
+                Color(0xFFF3E5AB)
+            }
+        )
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(Dimens.PaddingLarge)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.Top
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    // Badge
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = if (isSystemInDarkTheme()) {
+                            Color(0xFF4A4530)
+                        } else {
+                            Color(0xFFFDF0CD)
+                        }
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(6.dp)
+                                    .clip(RoundedCornerShape(3.dp))
+                                    .background(MaterialTheme.colorScheme.primary)
+                            )
+                            Spacer(modifier = Modifier.width(Dimens.SpacingSmall))
+                            Text(
+                                text = stringResource(R.string.start_area_badge_in_progress),
+                                style = MaterialTheme.typography.labelSmall.copy(
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 10.sp
+                                ),
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(Dimens.SpacingMedium))
+
+                    Text(
+                        text = stringResource(R.string.start_area_card_title_resume_match),
+                        style = MaterialTheme.typography.titleLarge.copy(
+                            fontWeight = FontWeight.Bold
+                        ),
+                        color = MaterialTheme.colorScheme.onBackground
+                    )
+
+                    Spacer(modifier = Modifier.height(Dimens.SpacingExtraSmall))
+
+                    Text(
+                        text = stringResource(R.string.start_area_card_desc_resume_match),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+
+                // Decorative circle / icon
+                Box(
+                    modifier = Modifier
+                        .size(64.dp)
+                        .clip(RoundedCornerShape(32.dp))
+                        .background(
+                            if (isSystemInDarkTheme()) Color(0xFF3A3525) else Color(0xFFF4E8C1)
+                        ),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Favorite,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(Dimens.IconSizeMedium)
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(Dimens.SpacingLarge))
+
+            // Continue Button
+            Button(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(Dimens.CornerRadiusMedium),
+                onClick = onContinue,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary
+                )
+            ) {
+                Row(
+                    modifier = Modifier.padding(vertical = Dimens.PaddingExtraSmall),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.PlayArrow,
+                        contentDescription = null,
+                        modifier = Modifier.size(Dimens.IconSizeDefault)
+                    )
+                    Spacer(modifier = Modifier.width(Dimens.SpacingSmall))
+                    Text(
+                        text = stringResource(R.string.start_area_button_continue_match),
+                        style = MaterialTheme.typography.titleMedium.copy(
+                            fontWeight = FontWeight.Bold
+                        )
+                    )
+                    Spacer(modifier = Modifier.weight(1f))
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                        contentDescription = null,
+                        modifier = Modifier.size(Dimens.IconSizeDefault)
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun StarterAreaNewGameCard(
+    onStartNewGame: () -> Unit = {}
+){
+    OutlinedButton(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(Dimens.CornerRadiusDefault),
+        onClick = onStartNewGame,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.3f)),
+        colors = ButtonDefaults.outlinedButtonColors(
+            contentColor = MaterialTheme.colorScheme.onBackground
+        )
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = Dimens.PaddingMedium),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = stringResource(R.string.start_area_button_new_match),
+                style = MaterialTheme.typography.titleMedium.copy(
+                    fontWeight = FontWeight.Bold
+                )
+            )
+        }
+    }
+}
+
+@Composable
+private fun StarterAreaShortcuts(
+    onHistory: () -> Unit = {},
+    onOptions: () -> Unit = {}
+){
+    Column {
+        Text(
+            text = stringResource(R.string.start_area_header_shortcuts),
+            style = MaterialTheme.typography.labelSmall.copy(
+                fontWeight = FontWeight.Bold,
+                letterSpacing = Dimens.LetterSpacingMedium
+            ),
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+
+        Spacer(modifier = Modifier.height(Dimens.SpacingMedium))
+
+        // Shortcut Item: History
+        ShortcutItem(
+            icon = Icons.AutoMirrored.Filled.List,
+            title = stringResource(R.string.start_area_shortcut_history),
+            onClick = onHistory
+        )
+
+        Spacer(modifier = Modifier.height(Dimens.SpacingSmall))
+
+        // Shortcut Item: Settings
+        ShortcutItem(
+            icon = Icons.Default.Settings,
+            title = stringResource(R.string.start_area_shortcut_settings),
+            onClick = onOptions
+        )
+    }
+}
+
+@Composable
+private fun StarterAreaBottomIndicator(){
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(bottom = Dimens.PaddingSmall),
+        contentAlignment = Alignment.Center
+    ) {
+        Box(
+            modifier = Modifier
+                .width(100.dp)
+                .height(4.dp)
+                .clip(RoundedCornerShape(2.dp))
+                .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f))
+        )
     }
 }
 

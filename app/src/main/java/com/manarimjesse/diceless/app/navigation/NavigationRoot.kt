@@ -63,9 +63,7 @@ fun NavigationRoot(modifier: Modifier = Modifier) {
                 when(key) {
                     is Route.StartingArea -> {
                         NavEntry(key) {
-                            StartingAreaScreen(
-                                resultStore = resultStore
-                            )
+                            StartingAreaScreen()
                         }
                     }
                     is Route.BattleGrid -> {
