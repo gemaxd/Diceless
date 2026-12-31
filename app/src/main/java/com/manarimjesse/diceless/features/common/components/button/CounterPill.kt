@@ -17,8 +17,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.manarimjesse.diceless.domain.model.CounterData
-import com.manarimjesse.diceless.domain.model.CounterIconType
 import com.manarimjesse.diceless.domain.model.CounterIcon
+import com.manarimjesse.diceless.domain.model.CounterIconType
+import com.manarimjesse.diceless.features.common.theme.InterFont
 
 @Composable
 fun CounterPill(
@@ -58,8 +59,12 @@ fun CounterPill(
                 if (value > 0){
                     Text(
                         text = value.toString(),
+                        fontFamily = InterFont,
                         fontWeight = if (isActive) FontWeight.Bold else FontWeight.Normal,
                         fontSize = 18.sp,
+                        style = androidx.compose.material3.LocalTextStyle.current.copy(
+                            fontFeatureSettings = "tnum"
+                        ),
                         color = contentColor
                     )
                 }

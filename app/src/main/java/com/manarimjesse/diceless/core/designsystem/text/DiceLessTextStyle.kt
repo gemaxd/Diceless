@@ -4,6 +4,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.manarimjesse.diceless.features.common.theme.BarlowFont
+import com.manarimjesse.diceless.features.common.theme.InterFont
 
 object DiceLessTextStyle {
     val CellLabel = TextStyle(
@@ -14,17 +15,19 @@ object DiceLessTextStyle {
     )
 
     val CellValue = TextStyle(
-        fontFamily = BarlowFont,
+        fontFamily = InterFont,
         fontWeight = FontWeight.Bold,
         fontSize = 18.sp,
-        letterSpacing = (-0.5).sp
+        letterSpacing = 0.sp,
+        fontFeatureSettings = "tnum"
     )
 
     val CellLargeValue = TextStyle(
-        fontFamily = BarlowFont,
+        fontFamily = InterFont,
         fontWeight = FontWeight.Bold,
         fontSize = 36.sp,
-        letterSpacing = (-0.5).sp
+        letterSpacing = 0.sp,
+        fontFeatureSettings = "tnum"
     )
 
     val ButtonText = TextStyle(

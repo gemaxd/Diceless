@@ -35,11 +35,11 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.manarimjesse.diceless.domain.model.CounterData
 import com.manarimjesse.diceless.domain.model.CounterIcon
 import com.manarimjesse.diceless.domain.model.PlayerData
 import com.manarimjesse.diceless.features.battlegrid.mvi.BattleGridActions
+import com.manarimjesse.diceless.features.common.theme.InterFont
 import kotlinx.coroutines.delay
 
 @Composable
@@ -138,8 +138,11 @@ fun FocusedCounterControlOverlay(
 
                 Text(
                     text = value.toString(),
-                    fontSize = 24.sp,
-                    fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.headlineSmall.copy(
+                        fontFamily = InterFont,
+                        fontWeight = FontWeight.Bold,
+                        fontFeatureSettings = "tnum"
+                    ),
                     color = MaterialTheme.colorScheme.onSurface
                 )
 

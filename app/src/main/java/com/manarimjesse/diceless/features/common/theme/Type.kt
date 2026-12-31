@@ -22,27 +22,38 @@ val BarlowFont = FontFamily(
     Font(R.font.barlow_condensed_black, FontWeight.Black)
 )
 
+val InterFont = FontFamily(
+    Font(R.font.inter_regular, FontWeight.Normal),
+    Font(R.font.inter_medium, FontWeight.Medium),
+    Font(R.font.inter_semi_bold, FontWeight.SemiBold),
+    Font(R.font.inter_bold, FontWeight.Bold),
+    Font(R.font.inter_extra_bold, FontWeight.ExtraBold)
+)
+
 val Typography = Typography(
     displayLarge = TextStyle(
-        fontFamily = BarlowFont,
+        fontFamily = InterFont,
         fontWeight = FontWeight.Normal,
         fontSize = 57.sp,
         lineHeight = 64.sp,
-        letterSpacing = (-0.3).sp
+        letterSpacing = 0.sp,
+        fontFeatureSettings = "tnum"
     ),
     displayMedium = TextStyle(
-        fontFamily = BarlowFont,
+        fontFamily = InterFont,
         fontWeight = FontWeight.Normal,
         fontSize = 45.sp,
         lineHeight = 52.sp,
-        letterSpacing = (-0.3).sp
+        letterSpacing = 0.sp,
+        fontFeatureSettings = "tnum"
     ),
     displaySmall = TextStyle(
-        fontFamily = BarlowFont,
+        fontFamily = InterFont,
         fontWeight = FontWeight.Normal,
         fontSize = 36.sp,
         lineHeight = 44.sp,
-        letterSpacing = (-0.3).sp
+        letterSpacing = 0.sp,
+        fontFeatureSettings = "tnum"
     ),
     headlineLarge = TextStyle(
         fontFamily = BarlowFont,

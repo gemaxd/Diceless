@@ -49,4 +49,10 @@
     <string name="profile_search_placeholder_card_name">Nome do card</string>
     <string name="profile_search_empty_state">Search for a card to select a profile image</string>
     <string name="profile_list_title_choose_avatar">Escolha um Avatar</string>
+
+    <!-- Commander Damage Grid -->
+    <string name="commander_damage_header">DANO DE COMMANDER</string>
+    <string name="commander_damage_increase_cd">Aumentar dano de commander</string>
+    <string name="commander_damage_decrease_cd">Diminuir dano de commander</string>
+    <string name="commander_damage_empty">Sem oponentes</string>
 </resources>
