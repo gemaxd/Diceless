@@ -15,7 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import com.manarimjesse.diceless.core.designsystem.dimens.Dimens
 import com.manarimjesse.diceless.domain.model.MatchData
 import com.manarimjesse.diceless.domain.model.MatchHistoryRegistry
 
@@ -43,7 +43,7 @@ fun MatchHistoryContent(
                         text = "HISTÓRICO DE AÇÕES",
                         style = MaterialTheme.typography.labelSmall.copy(
                             fontWeight = FontWeight.Bold,
-                            letterSpacing = 1.5.sp
+                            letterSpacing = Dimens.LetterSpacingMedium
                         ),
                         color = MaterialTheme.colorScheme.primary
                     )

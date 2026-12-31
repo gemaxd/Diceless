@@ -342,7 +342,7 @@ fun StartingAreaContent(
                     text = stringResource(R.string.start_area_header_shortcuts),
                     style = MaterialTheme.typography.labelSmall.copy(
                         fontWeight = FontWeight.Bold,
-                        letterSpacing = 1.5.sp
+                        letterSpacing = Dimens.LetterSpacingMedium
                     ),
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

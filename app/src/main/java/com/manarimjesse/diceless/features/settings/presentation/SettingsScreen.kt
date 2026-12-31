@@ -37,7 +37,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.manarimjesse.diceless.R
 import com.manarimjesse.diceless.app.navigation.LocalNavigator
@@ -140,7 +139,7 @@ fun SettingsContent(
             text = "PREFERÊNCIAS",
             style = MaterialTheme.typography.labelSmall.copy(
                 fontWeight = FontWeight.Bold,
-                letterSpacing = 1.5.sp
+                letterSpacing = Dimens.LetterSpacingMedium
             ),
             color = MaterialTheme.colorScheme.primary
         )

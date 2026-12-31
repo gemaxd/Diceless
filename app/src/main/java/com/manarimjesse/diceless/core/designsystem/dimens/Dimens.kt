@@ -33,6 +33,6 @@ object Dimens {
     val IconSizeLarge = 36.dp
     val IconSizeExtraLarge = 48.dp
 
-    val LetterSpacingMedium = 1.5.sp
-    val LetterSpacingHigh = 2.sp
+    val LetterSpacingMedium = 1.0.sp
+    val LetterSpacingHigh = 1.2.sp
 }
