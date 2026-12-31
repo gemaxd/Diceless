@@ -31,7 +31,7 @@ import com.manarimjesse.diceless.domain.model.enums.RotationEnum
 import com.manarimjesse.diceless.domain.model.CounterData
 import com.manarimjesse.diceless.domain.model.PlayerData
 import com.manarimjesse.diceless.domain.model.randomColor
-import com.manarimjesse.diceless.presentation.battlegrid.components.button.CounterPill
+import com.manarimjesse.diceless.features.common.components.button.CounterPill
 import com.manarimjesse.diceless.features.battlegrid.mvi.BattleGridActions
 import com.manarimjesse.diceless.features.common.components.counter.FocusedCounterControlOverlay
 

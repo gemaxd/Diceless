@@ -1,4 +1,4 @@
-package com.manarimjesse.diceless.presentation.battlegrid.components.button
+package com.manarimjesse.diceless.features.common.components.button
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -25,10 +25,9 @@ fun CounterPill(
     counterData: CounterData,
     onClick: () -> Unit = {}
 ) {
-    val isActive = (counterData.toggleValue == true) || ((counterData.value ?: 0) > 0)
+    val isActive = counterData.isActive()
 
     val containerAlpha = if (isActive) 0.5f else 0.15f
-    val contentAlpha = if (isActive) 1.0f else 0.5f
     val contentColor = if (isActive) Color.White else Color.Gray
 
     Card(
@@ -48,7 +47,7 @@ fun CounterPill(
                 modifier = Modifier
                     .padding(2.dp)
                     .size(18.dp),
-                tint = contentColor.copy(alpha = contentAlpha)
+                tint = contentColor
             )
 
             if (counterData.isToggle().not() && counterData.hasSomeValue()){
@@ -61,7 +60,7 @@ fun CounterPill(
                         text = value.toString(),
                         fontWeight = if (isActive) FontWeight.Bold else FontWeight.Normal,
                         fontSize = 18.sp,
-                        color = contentColor.copy(alpha = contentAlpha)
+                        color = contentColor
                     )
                 }
             }

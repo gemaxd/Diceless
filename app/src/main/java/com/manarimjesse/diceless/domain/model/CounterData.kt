@@ -19,7 +19,8 @@ data class CounterData(
     var isCritical: Boolean = false
 ){
     fun isToggle() = this.toggleValue != null
-    fun hasSomeValue() = this.value?.let { it > 1 } ?: false
+    fun hasSomeValue() = this.value?.let { it > 0 } ?: false
+    fun isActive() = hasSomeValue() || (toggleValue == true)
 }
 
 enum class CounterIconType {
@@ -64,14 +65,14 @@ fun CounterIcon(
 
 fun getDefaultCounterData() =
     mutableStateListOf(
-        CounterData(id = "city_bless", iconType = CounterIconType.CITY_BLESS, toggleValue = true, isSelected = true),
-        CounterData(id = "experience", iconType = CounterIconType.EXPERIENCE, value = 1),
-        CounterData(id = "rad", iconType = CounterIconType.RAD, toggleValue = true, value = 1),
-        CounterData(id = "storm", iconType = CounterIconType.STORM, value = 1),
-        CounterData(id = "black", iconType = CounterIconType.BLACK, toggleValue = true, value = 1),
-        CounterData(id = "blue", iconType = CounterIconType.BLUE, value = 1),
-        CounterData(id = "uncollored", iconType = CounterIconType.UNCOLLORED, toggleValue = true, value = 1),
-        CounterData(id = "green", iconType = CounterIconType.GREEN, value = 1),
-        CounterData(id = "red", iconType = CounterIconType.RED, value = 1),
-        CounterData(id = "white", iconType = CounterIconType.WHITE, value = 1),
+        CounterData(id = "white", iconType = CounterIconType.WHITE, value = 0),
+        CounterData(id = "blue", iconType = CounterIconType.BLUE, value = 0),
+        CounterData(id = "black", iconType = CounterIconType.BLACK, value = 0),
+        CounterData(id = "red", iconType = CounterIconType.RED, value = 0),
+        CounterData(id = "green", iconType = CounterIconType.GREEN, value = 0),
+        CounterData(id = "uncollored", iconType = CounterIconType.UNCOLLORED, value = 0),
+        CounterData(id = "city_bless", iconType = CounterIconType.CITY_BLESS, toggleValue = true),
+        CounterData(id = "experience", iconType = CounterIconType.EXPERIENCE, value = 0),
+        CounterData(id = "rad", iconType = CounterIconType.RAD, value = 0),
+        CounterData(id = "storm", iconType = CounterIconType.STORM, value = 0),
     )
