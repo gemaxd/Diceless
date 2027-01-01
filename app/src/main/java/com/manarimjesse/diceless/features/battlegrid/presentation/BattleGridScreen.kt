@@ -212,7 +212,7 @@ fun BattleGridContent(
         }
 
         AnimatedVisibility(
-            modifier = Modifier.align(alignment = Alignment.TopCenter),
+            modifier = Modifier.fillMaxSize(),
             visible = matchState.showMonarchSymbol,
             enter = fadeIn(
                 animationSpec = tween(
@@ -223,7 +223,13 @@ fun BattleGridContent(
                 animationSpec = tween(durationMillis = 400)
             )
         ) {
-            MonarchDraggableComponent(schemeEnum = selectedScheme, maxHeight)
+            MonarchDraggableComponent(
+                schemeEnum = selectedScheme,
+                maxHeight = maxHeight,
+                onDismiss = {
+                    onAction(BattleGridActions.ToggleMonarchCounter)
+                }
+            )
         }
 
         MiddleMenuComponent(
