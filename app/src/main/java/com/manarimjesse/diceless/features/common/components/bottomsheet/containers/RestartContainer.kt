@@ -1,5 +1,6 @@
 package com.manarimjesse.diceless.features.common.components.bottomsheet.containers
 
+import android.content.res.Configuration
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -9,6 +10,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -17,10 +20,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.manarimjesse.diceless.features.battlegrid.mvi.BattleGridActions
 import com.manarimjesse.diceless.features.battlegrid.viewmodel.BattleGridViewModel
+import com.manarimjesse.diceless.features.common.theme.DicelessTheme
 
 @Composable
 fun RestartContainer(
@@ -40,19 +43,19 @@ fun RestartContent(
     onAction: (BattleGridActions) -> Unit,
     onDismiss: () -> Unit
 ){
-    Column {
-        Column(
-            modifier = Modifier.padding(8.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
-        ) {
-            RestartContentBody(
-                onConfirm = {
-                    onDismiss.invoke()
-                    onAction(BattleGridActions.OnRestart)
-                }
-            )
-        }
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        RestartContentBody(
+            onConfirm = {
+                onDismiss.invoke()
+                onAction(BattleGridActions.OnRestart)
+            }
+        )
     }
 }
 
@@ -61,46 +64,59 @@ fun RestartContentBody(
     onConfirm: () -> Unit
 ){
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 12.dp),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(
-            modifier = Modifier.weight(1f),
+            modifier = Modifier
+                .weight(1f)
+                .padding(8.dp),
             imageVector = Icons.Default.Refresh,
-            contentDescription = ""
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary
         )
 
         Column(
             modifier = Modifier.weight(5f),
         ) {
             Text(
-                text = "Reiniciando",
+                text = "Reiniciar Partida",
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface,
                 fontWeight = FontWeight.Bold
             )
             Spacer(modifier = Modifier.padding(2.dp))
             Text(
-                text = "Reiniciar a partida apaga todo o progresso!",
-                fontSize = 12.sp
+                text = "Reiniciar a partida apaga todo o progresso atual!",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
 
         TextButton(
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.weight(1.5f),
             onClick = {
                 onConfirm.invoke()
             }
         ) {
-            Text("OK")
+            Text("OK", color = MaterialTheme.colorScheme.primary)
         }
     }
 }
 
-@Preview(showBackground = true)
+@Preview(name = "Restart Container Light", uiMode = Configuration.UI_MODE_NIGHT_NO)
+@Preview(name = "Restart Container Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
 fun PreviewRestartContent(){
-    RestartContent(
-        onAction = {},
-        onDismiss = {}
-    )
+    DicelessTheme {
+        Surface {
+            RestartContent(
+                onAction = {},
+                onDismiss = {}
+            )
+        }
+    }
 }

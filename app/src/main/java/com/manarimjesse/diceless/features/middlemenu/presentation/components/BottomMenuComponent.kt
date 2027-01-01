@@ -1,5 +1,6 @@
 package com.manarimjesse.diceless.features.middlemenu.presentation.components
 
+import android.content.res.Configuration
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
@@ -8,26 +9,35 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Search
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.manarimjesse.diceless.R
+import com.manarimjesse.diceless.core.designsystem.dimens.Dimens
 import com.manarimjesse.diceless.features.battlegrid.mvi.BattleGridActions
 import com.manarimjesse.diceless.features.bottombelt.options.diceroll.presentation.DiceRollScreen
 import com.manarimjesse.diceless.features.common.components.bottomsheet.DiceRollIndicators
 import com.manarimjesse.diceless.features.common.components.bottomsheet.GenericBottomSheet
-import com.manarimjesse.diceless.presentation.battlegrid.components.button.ActionPill
+import com.manarimjesse.diceless.features.common.theme.DicelessTheme
+import com.manarimjesse.diceless.features.common.components.button.ActionPill
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -37,14 +47,14 @@ fun BottomMenuComponent(
     onUiEvent: (BattleGridActions) -> Unit
 ){
     var showDiceRollDialog by remember { mutableStateOf(false) }
-    val diceRollModalSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val diceRollModalSheetState = rememberModalBottomSheetState()
 
     if (showDiceRollDialog){
         GenericBottomSheet(
             sheetState = diceRollModalSheetState,
             onDismiss = { showDiceRollDialog = false },
             content = {
-                DiceRollScreen()
+                DiceRollScreen(modifier = Modifier.padding(bottom = 24.dp))
             },
             indicators = {
                 DiceRollIndicators()
@@ -77,25 +87,56 @@ fun BottomMenuComponent(
     ) {
         Row(
             modifier = Modifier
-                .fillMaxWidth()
-                .background(color = Color.Black)
-                .padding(horizontal = 8.dp, vertical = 16.dp)
+                .background(color = MaterialTheme.colorScheme.background)
+                .fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
+
             ActionPill(
+                modifier = Modifier.padding(horizontal = 8.dp, vertical = 12.dp),
+                onClick = {
+                    showDiceRollDialog = true
+                },
+                text = "Diceroll",
+                icon = {
+                    Icon(
+                        modifier = Modifier.size(Dimens.IconSizeDefault),
+                        painter = painterResource(id = R.drawable.d6_icon),
+                        contentDescription = null,
+                    )
+                }
+            )
+
+            ActionPill(
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
                 onClick = {
                     onUiEvent.invoke(BattleGridActions.ToggleMonarchCounter)
                 },
                 text = "Monarch",
-                icon = Icons.Default.Search
+                icon = {
+                    Icon(
+                        modifier = Modifier.size(Dimens.IconSizeDefault),
+                        painter = painterResource(id = R.drawable.city_bless),
+                        contentDescription = null,
+                    )
+                }
             )
+        }
+    }
+}
 
-            ActionPill(
-                onClick = {
-                    showDiceRollDialog = true
-                },
-                text = "Monarch",
-                icon = Icons.Default.Search
-            )
+@Preview(name = "Bottom Menu Component Light", uiMode = Configuration.UI_MODE_NIGHT_NO)
+@Preview(name = "Bottom Menu Component Dark", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+fun PreviewBottomMenuComponent() {
+    DicelessTheme {
+        Surface {
+            Column(modifier = Modifier.padding(16.dp)) {
+                BottomMenuComponent(
+                    isExpanded = true,
+                    onUiEvent = {}
+                )
+            }
         }
     }
 }

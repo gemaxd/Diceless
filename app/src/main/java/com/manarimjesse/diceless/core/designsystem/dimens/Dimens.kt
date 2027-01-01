@@ -10,7 +10,7 @@ object Dimens {
     val PaddingDefault = 16.dp
     val PaddingLarge = 20.dp
     val PaddingExtraLarge = 24.dp
-    val PaddingDoubleExtraLarge = 32.dp
+    val PaddingDoubleExtraLarge = 48.dp
 
     val SpacingNano = 1.dp
     val SpacingTiny = 2.dp

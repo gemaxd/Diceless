@@ -22,14 +22,11 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
 
         val controller = WindowInsetsControllerCompat(window, window.decorView)
-
         controller.hide(WindowInsetsCompat.Type.systemBars())
         controller.systemBarsBehavior =
             WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
 
         setContent {
-            val appViewModel: AppViewModel = hiltViewModel()
-
             DicelessTheme {
                 Surface {
                     NavigationRoot()

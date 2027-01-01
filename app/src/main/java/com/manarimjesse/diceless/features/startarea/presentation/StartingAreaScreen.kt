@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -49,7 +50,6 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.manarimjesse.diceless.R
 import com.manarimjesse.diceless.app.navigation.LocalNavigator
-import com.manarimjesse.diceless.app.navigation.ResultStore
 import com.manarimjesse.diceless.app.navigation.Route
 import com.manarimjesse.diceless.core.designsystem.dimens.Dimens
 import com.manarimjesse.diceless.core.designsystem.text.SplitStyleText
@@ -61,61 +61,69 @@ fun StartingAreaScreen(
 ){
     val navigator = LocalNavigator.current
 
-    StartingAreaContent(
-        onContinue = {
-            navigator.navigate(
-                route = Route.BattleGrid
-            )
-        },
-        onStartNewGame = {
-            viewModel.startNewGame {
+    Surface(
+        modifier = Modifier.fillMaxSize().statusBarsPadding(),
+        color = MaterialTheme.colorScheme.background
+    ) {
+        StartingAreaContent(
+            onContinue = {
                 navigator.navigate(
                     route = Route.BattleGrid
                 )
+            },
+            onStartNewGame = {
+                viewModel.startNewGame {
+                    navigator.navigate(
+                        route = Route.BattleGrid
+                    )
+                }
+            },
+            onHistory = {
+                navigator.navigate(
+                    route = Route.HistoryArea
+                )
+            },
+            onOptions = {
+                navigator.navigate(
+                    route = Route.SettingsArea
+                )
             }
-        },
-        onHistory = {
-            navigator.navigate(
-                route = Route.HistoryArea
-            )
-        },
-        onOptions = {
-            navigator.navigate(
-                route = Route.SettingsArea
-            )
-        }
-    )
+        )
+    }
 }
 
 @Composable
 fun StartingAreaContent(
+    modifier: Modifier = Modifier,
     onContinue: () -> Unit = {},
     onStartNewGame: () -> Unit = {},
     onHistory: () -> Unit = {},
     onOptions: () -> Unit = {}
 ){
     Scaffold(
-        topBar = {
-            StarterAreaTopBar(
-                modifier = Modifier.padding(all = Dimens.PaddingDefault)
-            )
-        }
+        containerColor = Color.Transparent,
     ) { paddingValues ->
         Column(
-            modifier = Modifier
+            modifier = modifier
                 .fillMaxSize()
                 .padding(paddingValues),
             verticalArrangement = Arrangement.SpaceBetween
         ) {
             Column(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = Dimens.PaddingDefault)
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = Dimens.PaddingDefault)
             ) {
-                Spacer(modifier = Modifier.height(Dimens.SpacingExtraLarge))
+                StarterAreaTopBar(
+                    modifier = Modifier.padding(vertical = Dimens.PaddingDefault)
+                )
+
+                Spacer(modifier = Modifier.height(Dimens.SpacingExtraSmall))
 
                 // Header Info
                 StarterAreaHeader()
 
-                Spacer(modifier = Modifier.height(Dimens.SpacingExtraLarge))
+                Spacer(modifier = Modifier.height(Dimens.SpacingLarge))
 
                 // Continue Game Card
                 StarterAreaContinueCard(
@@ -129,7 +137,7 @@ fun StartingAreaContent(
                     onStartNewGame = onStartNewGame
                 )
 
-                Spacer(modifier = Modifier.height(Dimens.SpacingExtraLarge))
+                Spacer(modifier = Modifier.height(Dimens.SpacingDefault))
 
                 // Shortcuts Section
                 StarterAreaShortcuts(
@@ -492,7 +500,9 @@ private fun StarterAreaBottomIndicator(){
 @Composable
 fun PreviewStartingAreaScreenLight() {
     DicelessTheme(darkTheme = false) {
-        StartingAreaContent()
+        Surface {
+            StartingAreaContent()
+        }
     }
 }
 
@@ -500,6 +510,8 @@ fun PreviewStartingAreaScreenLight() {
 @Composable
 fun PreviewStartingAreaScreenDark() {
     DicelessTheme(darkTheme = true) {
-        StartingAreaContent()
+        Surface {
+            StartingAreaContent()
+        }
     }
 }
