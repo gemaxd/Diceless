@@ -60,7 +60,7 @@ fun LifeGrid(
             model = playerData.backgroundProfile?.imageUri,
             contentDescription = playerData.backgroundProfile?.cardName,
             contentScale = ContentScale.Crop,
-            alignment = Alignment.Center
+            alignment = Alignment.TopCenter
         )
 
         val gradientBrush = if (hasImage) {

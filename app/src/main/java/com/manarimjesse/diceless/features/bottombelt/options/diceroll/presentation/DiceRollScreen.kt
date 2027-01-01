@@ -30,7 +30,7 @@ fun DiceRollScreen(
         columns = GridCells.Fixed(3),
         modifier = modifier
             .fillMaxWidth()
-            .heightIn(max = 400.dp),
+            .heightIn(min = 380.dp, max = 550.dp),
         contentPadding = PaddingValues(16.dp)
     ) {
         items(state.diceList) { diceState ->

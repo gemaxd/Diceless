@@ -37,9 +37,10 @@ fun IndicatorPill(
     icon: ImageVector
 ) {
     Surface(
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f),
         shape = RoundedCornerShape(12.dp),
-        border = CardDefaults.outlinedCardBorder(enabled = true)
+        border = CardDefaults.outlinedCardBorder(enabled = true),
+        tonalElevation = 2.dp
     ) {
         Row(
             modifier = Modifier.padding(vertical = 6.dp, horizontal = 12.dp),
@@ -50,7 +51,7 @@ fun IndicatorPill(
                 modifier = Modifier.size(16.dp),
                 imageVector = icon,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary
+                tint = MaterialTheme.colorScheme.inverseSurface
             )
 
             Spacer(modifier = Modifier.padding(horizontal = 4.dp))

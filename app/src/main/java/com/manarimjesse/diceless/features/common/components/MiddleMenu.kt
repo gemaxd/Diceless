@@ -206,7 +206,7 @@ fun MiddleMenuSolo(
                 MenuItemsGroup(
                     items = firstRow,
                     expanded = expanded,
-                    expandFrom = Alignment.End,
+                    expandFrom = Alignment.Start,
                     showTrailingDivider = true
                 )
 
@@ -248,7 +248,7 @@ private fun MenuItemsGroup(
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(2.dp)
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             if (showLeadingDivider) {
                 MenuSectionDivider()

@@ -54,7 +54,7 @@ fun MatchHistoryHeader(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+            containerColor = MaterialTheme.colorScheme.surfaceVariant
         ),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.1f))
     ) {
@@ -179,7 +179,7 @@ fun HistoryPlayersHeader(matchData: MatchData) {
                     .height(64.dp),
                 shape = RoundedCornerShape(16.dp),
                 colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surface
+                    containerColor = MaterialTheme.colorScheme.surfaceVariant
                 ),
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.15f))
             ) {
@@ -192,14 +192,11 @@ fun HistoryPlayersHeader(matchData: MatchData) {
                             model = uri,
                             contentDescription = player.name,
                             modifier = Modifier.fillMaxSize(),
-                            contentScale = ContentScale.Crop
+                            contentScale = ContentScale.Crop,
+                            alignment = Alignment.TopCenter,
+                            alpha = 0.5f
                         )
                     }
-
-                    Surface(
-                        color = Color.Black.copy(alpha = 0.4f),
-                        modifier = Modifier.fillMaxSize()
-                    ) {}
 
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
@@ -207,7 +204,6 @@ fun HistoryPlayersHeader(matchData: MatchData) {
                     ) {
                         Text(
                             text = player.name.ifBlank { "P${player.playerPosition.pos}" },
-                            color = Color.White,
                             fontWeight = FontWeight.Bold,
                             fontSize = 12.sp,
                             maxLines = 1,
@@ -215,8 +211,7 @@ fun HistoryPlayersHeader(matchData: MatchData) {
                             modifier = Modifier.padding(horizontal = 4.dp)
                         )
                         Text(
-                            text = "${player.life} HP",
-                            color = MaterialTheme.colorScheme.primary,
+                            text = "${player.life}",
                             fontWeight = FontWeight.Bold,
                             fontSize = 11.sp
                         )

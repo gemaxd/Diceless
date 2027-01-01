@@ -49,7 +49,7 @@ fun BottomMenuComponent(
     onUiEvent: (BattleGridActions) -> Unit
 ){
     var showDiceRollDialog by remember { mutableStateOf(false) }
-    val diceRollModalSheetState = rememberModalBottomSheetState()
+    val diceRollModalSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
     if (showDiceRollDialog){
         GenericBottomSheet(

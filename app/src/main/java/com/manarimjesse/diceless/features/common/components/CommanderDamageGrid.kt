@@ -271,7 +271,7 @@ fun CommanderDamageControlCell(
                         model = backgroundProfileData.imageUri,
                         contentDescription = backgroundProfileData.cardName,
                         contentScale = ContentScale.Crop,
-                        alignment = Alignment.Center
+                        alignment = Alignment.TopCenter
                     )
                     Box(
                         modifier = Modifier
