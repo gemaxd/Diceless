@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -56,7 +57,7 @@ fun MonarchDraggableComponent(
     onDismiss: () -> Unit
 ) {
     var offsetX by remember { mutableFloatStateOf(0f) }
-    var offsetY by remember { mutableFloatStateOf(-140f) } // Spawn between top and center (never dead center behind middle menu)
+    var offsetY by remember { mutableFloatStateOf(-160f) }
     var isDragging by remember { mutableStateOf(false) }
 
     var draggableBounds by remember { mutableStateOf(Rect.Zero) }
@@ -67,7 +68,7 @@ fun MonarchDraggableComponent(
             schemeEnum = schemeEnum,
             offsetX = offsetX,
             offsetY = offsetY,
-            isPristine = offsetY == -140f && offsetX == 0f,
+            isPristine = offsetY == 0f && offsetX == 0f,
             maxHeightPx = maxHeight.value
         )
     }
@@ -89,7 +90,7 @@ fun MonarchDraggableComponent(
             exit = fadeOut(animationSpec = tween(200)) + slideOutVertically { it / 2 },
             modifier = Modifier
                 .align(Alignment.BottomCenter)
-                .padding(bottom = 90.dp)
+                .padding(bottom = 70.dp)
                 .onGloballyPositioned { coordinates ->
                     trashBounds = coordinates.boundsInRoot()
                 }
@@ -97,8 +98,7 @@ fun MonarchDraggableComponent(
             Surface(
                 shape = RoundedCornerShape(24.dp),
                 color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.9f),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.5f)),
-                shadowElevation = 8.dp
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.5f))
             ) {
                 Row(
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
@@ -106,7 +106,7 @@ fun MonarchDraggableComponent(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Icon(
-                        imageVector = Icons.Default.Close,
+                        imageVector = Icons.Default.Delete,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onErrorContainer,
                         modifier = Modifier.size(20.dp)

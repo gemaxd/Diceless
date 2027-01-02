@@ -35,6 +35,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.AndroidUiModes.UI_MODE_NIGHT_NO
@@ -43,10 +44,12 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.AsyncImage
+import com.manarimjesse.diceless.R
 import com.manarimjesse.diceless.app.navigation.LocalNavigator
 import com.manarimjesse.diceless.app.navigation.RESULT_CARD_SELECTED
 import com.manarimjesse.diceless.app.navigation.RESULT_PLAYER_USED
 import com.manarimjesse.diceless.app.navigation.ResultStore
+import com.manarimjesse.diceless.core.designsystem.dimens.Dimens
 import com.manarimjesse.diceless.domain.model.BackgroundProfileData
 import com.manarimjesse.diceless.domain.model.PlayerData
 import com.manarimjesse.diceless.domain.model.enums.PositionEnum
@@ -95,30 +98,31 @@ private fun ProfileImageListContent(
 ) {
     Scaffold(
         topBar = {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 24.dp, vertical = 12.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                IconButton(
-                    onClick = onBackClick
-                ) {
-                    Icon(
-                        modifier = Modifier.size(36.dp),
-                        imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
-                        contentDescription = "Back"
+            TopAppBar(
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = Color.Transparent
+                ),
+                navigationIcon = {
+                    IconButton(
+                        onClick = onBackClick
+                    ) {
+                        Icon(
+                            modifier = Modifier.size(36.dp),
+                            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+                            contentDescription = "Back"
+                        )
+                    }
+                },
+                title = {
+                    Text(
+                        modifier = Modifier.padding(start = 24.dp),
+                        text = "Escolha um Avatar",
+                        style = Typography.titleLarge.copy(
+                            fontWeight = FontWeight.SemiBold
+                        )
                     )
                 }
-
-                Text(
-                    modifier = Modifier.padding(start = 24.dp),
-                    text = "Escolha um Avatar",
-                    style = Typography.titleLarge.copy(
-                        fontWeight = FontWeight.SemiBold
-                    )
-                )
-            }
+            )
         }
     ) { paddingValues ->
         Box(

@@ -14,9 +14,8 @@ fun calculateRotation(
     if (isPristine) return RotationZone.PRISTINE.toDegrees()
     if (schemeEnum == SchemeEnum.SOLO) return RotationZone.PRISTINE.toDegrees()
 
-    // Define thresholds como % da tela
-    val topZoneThreshold = maxHeightPx * -1 // 35% da altura = zona superior
-    val leftZoneThreshold = -5f  // 35% da largura = zona esquerda
+    val topZoneThreshold = 0f
+    val leftZoneThreshold = -5f
 
     return when (schemeEnum) {
         SchemeEnum.VERSUS_OPPOSITE -> {

@@ -99,19 +99,19 @@ fun LifeGrid(
                 Modifier.fillMaxWidth(0.5f).fillMaxHeight()
             )
             RotationEnum.INVERTED -> Quadruple(
-                Alignment.CenterEnd, Alignment.CenterStart,
+                Alignment.CenterStart, Alignment.CenterEnd,
                 Modifier.fillMaxWidth(0.5f).fillMaxHeight(),
                 Modifier.fillMaxWidth(0.5f).fillMaxHeight()
             )
             RotationEnum.RIGHT -> Quadruple(
-                Alignment.TopCenter, Alignment.BottomCenter,
-                Modifier.fillMaxWidth().fillMaxHeight(0.5f),
-                Modifier.fillMaxWidth().fillMaxHeight(0.5f)
+                Alignment.TopStart, Alignment.TopEnd,
+                Modifier.fillMaxHeight().fillMaxWidth(0.5f),
+                Modifier.fillMaxHeight().fillMaxWidth(0.5f)
             )
             RotationEnum.LEFT -> Quadruple(
-                Alignment.BottomCenter, Alignment.TopCenter,
-                Modifier.fillMaxWidth().fillMaxHeight(0.5f),
-                Modifier.fillMaxWidth().fillMaxHeight(0.5f)
+                Alignment.TopStart, Alignment.TopEnd,
+                Modifier.fillMaxHeight().fillMaxWidth(0.5f),
+                Modifier.fillMaxHeight().fillMaxWidth(0.5f)
             )
         }
 
