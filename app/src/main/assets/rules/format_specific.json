@@ -1,0 +1,22 @@
+[
+  {
+    "keyword": "Commander Ninjutsu",
+    "explanation": "({Cost}): Retorne um atacante não bloqueado que você controla para a mão: Conjure este card de sua mão ou da zona de comando virado e atacando."
+  },
+  {
+    "keyword": "Partner (Parceiro)",
+    "explanation": "Você pode ter dois comandantes se ambos tiverem a habilidade de parceiro."
+  },
+  {
+    "keyword": "Myriad (Miríade)",
+    "explanation": "Toda vez que esta criatura atacar, para cada oponente que não seja o jogador defensor, você pode criar uma cópia dela virada e atacando aquele oponente."
+  },
+  {
+    "keyword": "Experience counters",
+    "explanation": "Habilidade exclusiva de comandantes que faz com que você ganhe marcadores de experiência ao realizar certas ações ao longo da partida."
+  },
+  {
+    "keyword": "Eminence (Eminência)",
+    "explanation": "Habilidade que funciona enquanto seu comandante estiver na zona de comando ou no campo de batalha."
+  }
+]

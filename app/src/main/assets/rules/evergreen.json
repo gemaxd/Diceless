@@ -1,0 +1,78 @@
+[
+  {
+    "keyword": "Deathtouch",
+    "explanation": "Qualquer quantidade de dano que esta criatura causar a outra criatura é suficiente para destruí-la, independentemente da resistência dela."
+  },
+  {
+    "keyword": "Defender",
+    "explanation": "Esta criatura não pode atacar."
+  },
+  {
+    "keyword": "Double Strike",
+    "explanation": "Esta criatura causa tanto dano de combate de iniciativa quanto dano de combate normal, podendo infligir dano duas vezes em um único combate."
+  },
+  {
+    "keyword": "Enchant",
+    "explanation": "Uma carta com esta habilidade anexa-se a outro permanente ou jogador (conhecido como Aura)."
+  },
+  {
+    "keyword": "Equip",
+    "explanation": "Pague o custo de equipar para anexar este Equipamento a uma criatura que você controla. Jogue esta habilidade apenas como um feitiço."
+  },
+  {
+    "keyword": "First Strike",
+    "explanation": "Esta criatura causa dano de combate antes de criaturas sem iniciativa. Se o dano for letal, a criatura oponente não retalia."
+  },
+  {
+    "keyword": "Flash",
+    "explanation": "Você pode jogar esta mágica a qualquer momento em que puder jogar uma mágica instantânea (como no turno de seu oponente)."
+  },
+  {
+    "keyword": "Flying",
+    "explanation": "Esta criatura só pode ser bloqueada por criaturas com voar ou alcance (reach)."
+  },
+  {
+    "keyword": "Haste",
+    "explanation": "Esta criatura pode atacar e usar habilidades com o símbolo de virar ({T}) no mesmo turno em que entra sob seu controle."
+  },
+  {
+    "keyword": "Hexproof",
+    "explanation": "Esta criatura não pode ser alvo de mágicas ou habilidades que seus oponentes controlem."
+  },
+  {
+    "keyword": "Indestructible",
+    "explanation": "Esta criatura não pode ser destruída por dano letal ou por efeitos que digam especificamente 'destruir'."
+  },
+  {
+    "keyword": "Lifelink",
+    "explanation": "O dano causado por esta criatura faz com que o seu controlador ganhe a mesma quantidade de vida."
+  },
+  {
+    "keyword": "Menace",
+    "explanation": "Esta criatura não pode ser bloqueada exceto por duas ou mais criaturas."
+  },
+  {
+    "keyword": "Protection",
+    "explanation": "Esta criatura não pode ser alvo, sofrer dano, ser bloqueada ou ser encantada/equipada por fontes da qualidade especificada."
+  },
+  {
+    "keyword": "Reach",
+    "explanation": "Esta criatura pode bloquear criaturas com voar, mesmo sem possuir voar."
+  },
+  {
+    "keyword": "Trample",
+    "explanation": "Esta criatura pode causar o dano de combate excedente (além do necessário para destruir o bloqueador) diretamente ao planeswalker ou jogador defensor."
+  },
+  {
+    "keyword": "Vigilance",
+    "explanation": "Atacar não faz com que esta criatura seja virada, permitindo que ela participe tanto da ofensiva quanto da defesa."
+  },
+  {
+    "keyword": "Ward",
+    "explanation": "Toda vez que esta criatura se tornar alvo de uma mágica ou habilidade que um oponente controla, anule-a a menos que aquele jogador pague o custo de proteção especificado."
+  },
+  {
+    "keyword": "Goad",
+    "explanation": "Até o seu próximo turno, aquela criatura ataca a cada combate se apta e ataca um jogador que não seja você se houver mais de um oponente disponível."
+  }
+]

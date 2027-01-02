@@ -1,0 +1,42 @@
+[
+  {
+    "keyword": "Metalcraft",
+    "explanation": "Habilidade que confere um bônus se você controlar três ou mais artefatos."
+  },
+  {
+    "keyword": "Magecraft",
+    "explanation": "Habilidade desencadeada que ativa sempre que você conjura ou copia uma mágica de instantânea ou feitiço."
+  },
+  {
+    "keyword": "Threshold",
+    "explanation": "Habilidade que concede um bônus poderoso se houver sete ou mais cards no seu cemitério."
+  },
+  {
+    "keyword": "Delirium",
+    "explanation": "Habilidade que verifica se há quatro ou mais tipos de card diferentes no seu cemitério."
+  },
+  {
+    "keyword": "Heroic",
+    "explanation": "Habilidade que ativa sempre que você conjura uma mágica que tem como alvo esta criatura."
+  },
+  {
+    "keyword": "Landfall",
+    "explanation": "Habilidade desencadeada que ativa sempre que um terreno entra no campo de batalha sob seu controle."
+  },
+  {
+    "keyword": "Morbid",
+    "explanation": "Habilidade condicional que verifica se alguma criatura morreu neste turno."
+  },
+  {
+    "keyword": "Raid",
+    "explanation": "Habilidade que confere um bônus se você atacou com uma ou mais criaturas neste turno."
+  },
+  {
+    "keyword": "Riot",
+    "explanation": "Permite que esta criatura entre no campo de batalha com um marcador +1/+1 ou com ímpeto."
+  },
+  {
+    "keyword": "Spectacle",
+    "explanation": "Permite conjurar a mágica por um custo alternativo se um oponente perdeu vida neste turno."
+  }
+]

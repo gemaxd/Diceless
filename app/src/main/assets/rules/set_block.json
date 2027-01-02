@@ -1,0 +1,30 @@
+[
+  {
+    "keyword": "Crew (Tripular)",
+    "explanation": "Vire qualquer número de criaturas que você controla com poder total igual ou superior ao valor de tripulação para transformar este Veículo em uma criatura."
+  },
+  {
+    "keyword": "Improvise (Improvisar)",
+    "explanation": "Seus artefatos podem ajudar a pagar por esta mágica. Cada artefato virado paga {1}."
+  },
+  {
+    "keyword": "Escape (Fuga)",
+    "explanation": "Você pode conjurar este card do cemitério pagando seu custo de fuga e exilando outros cards do seu cemitério."
+  },
+  {
+    "keyword": "Mutate (Mutar)",
+    "explanation": "Você pode conjurar esta criatura por seu custo de mutação colocando-a sobre ou sob outra criatura não-humana que você controla."
+  },
+  {
+    "keyword": "Fabricate (Fabricar)",
+    "explanation": "Quando esta criatura entra no campo de batalha, escolha — coloque marcadores +1/+1 nela ou crie fichas de Servo 1/1."
+  },
+  {
+    "keyword": "Investigate (Investigar)",
+    "explanation": "Crie uma ficha de Pista artefato com '{2}, sacrifique este artefato: Compre um card'."
+  },
+  {
+    "keyword": "Monstrosity (Monstruosidade)",
+    "explanation": "Pague {X} para colocar X marcadores +1/+1 nesta criatura se ela não for monstruosa, tornando-a monstruosa."
+  }
+]

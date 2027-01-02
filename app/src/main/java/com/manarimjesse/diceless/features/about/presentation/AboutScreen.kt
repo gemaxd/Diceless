@@ -50,6 +50,7 @@ import com.manarimjesse.diceless.app.navigation.LocalNavigator
 import com.manarimjesse.diceless.core.designsystem.components.Accordion
 import com.manarimjesse.diceless.core.designsystem.dimens.Dimens
 import com.manarimjesse.diceless.domain.model.EvergreenRule
+import com.manarimjesse.diceless.domain.model.RuleCategory
 import com.manarimjesse.diceless.features.about.mvi.AboutActions
 import com.manarimjesse.diceless.features.about.mvi.AboutState
 import com.manarimjesse.diceless.features.about.viewmodel.AboutViewModel
@@ -155,7 +156,7 @@ fun AboutContent(
             when (tab) {
                 0 -> AboutUsTab()
                 1 -> AboutAppTab()
-                2 -> AboutGameTab(state.evergreenRules)
+                2 -> AboutGameTab(state.ruleCategories)
             }
         }
     }
@@ -273,7 +274,7 @@ fun AboutAppTab() {
 }
 
 @Composable
-fun AboutGameTab(rules: List<EvergreenRule>) {
+fun AboutGameTab(categories: List<RuleCategory>) {
     Text(
         text = "SOBRE O JOGO",
         style = MaterialTheme.typography.labelSmall.copy(
@@ -283,7 +284,7 @@ fun AboutGameTab(rules: List<EvergreenRule>) {
         color = MaterialTheme.colorScheme.primary
     )
     Text(
-        text = "Magic: The Gathering & Commander",
+        text = "Magic: The Gathering & Regras",
         style = MaterialTheme.typography.headlineMedium.copy(
             fontWeight = FontWeight.Bold
         ),
@@ -304,36 +305,48 @@ fun AboutGameTab(rules: List<EvergreenRule>) {
         color = MaterialTheme.colorScheme.onSurfaceVariant
     )
 
-    Spacer(modifier = Modifier.height(Dimens.SpacingSmall))
+    Spacer(modifier = Modifier.height(Dimens.SpacingDefault))
 
-    Text(
-        text = "PALAVRAS-CHAVE EVERGREEN",
-        style = MaterialTheme.typography.titleMedium.copy(
-            fontWeight = FontWeight.Bold
-        ),
-        color = MaterialTheme.colorScheme.onBackground
-    )
+    // Render rule categories (parents) and their nested accordions
+    categories.forEach { category ->
+        Spacer(modifier = Modifier.height(Dimens.SpacingSmall))
 
-    Text(
-        text = "Palavras-chave evergreen são mecânicas fundamentais que aparecem em quase todas as coleções de Magic. Toque em uma regra para ver sua explicação:",
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant
-    )
+        // Parent Title (Bold, larger font)
+        Text(
+            text = category.title,
+            style = MaterialTheme.typography.titleLarge.copy(
+                fontWeight = FontWeight.Bold
+            ),
+            color = MaterialTheme.colorScheme.onBackground
+        )
 
-    Spacer(modifier = Modifier.height(Dimens.SpacingSmall))
+        Spacer(modifier = Modifier.height(Dimens.SpacingExtraSmall))
 
-    Column(
-        verticalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        rules.forEach { rule ->
-            Accordion(title = rule.keyword) {
-                Text(
-                    text = rule.explanation,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+        // Parent Description
+        Text(
+            text = category.description,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+
+        Spacer(modifier = Modifier.height(Dimens.SpacingMedium))
+
+        // Nested Accordions list
+        Column(
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            category.rules.forEach { rule ->
+                Accordion(title = rule.keyword) {
+                    Text(
+                        text = rule.explanation,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
         }
+
+        Spacer(modifier = Modifier.height(Dimens.SpacingDefault))
     }
 }
 
@@ -346,9 +359,14 @@ fun PreviewAboutScreen() {
             AboutContent(
                 state = AboutState(
                     selectedTab = 2,
-                    evergreenRules = listOf(
-                        EvergreenRule("Flying", "Esta criatura só pode ser bloqueada por criaturas com voar ou alcance."),
-                        EvergreenRule("Trample", "Esta criatura pode causar dano excedente ao oponente.")
+                    ruleCategories = listOf(
+                        RuleCategory(
+                            title = "Evergreen",
+                            description = "Mecânicas fundamentais.",
+                            rules = listOf(
+                                EvergreenRule("Flying", "Esta criatura só pode ser bloqueada por criaturas com voar ou alcance.")
+                            )
+                        )
                     )
                 )
             )

@@ -21,13 +21,13 @@ class AboutViewModel @Inject constructor(
     val state: StateFlow<AboutState> = _state.asStateFlow()
 
     init {
-        loadEvergreenRules()
+        loadRules()
     }
 
-    private fun loadEvergreenRules() {
+    private fun loadRules() {
         viewModelScope.launch {
-            val rules = evergreenRulesRepository.getEvergreenRules()
-            _state.value = _state.value.copy(evergreenRules = rules)
+            val categories = evergreenRulesRepository.getRuleCategories()
+            _state.value = _state.value.copy(ruleCategories = categories)
         }
     }
 

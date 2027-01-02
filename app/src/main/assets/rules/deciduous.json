@@ -1,0 +1,34 @@
+[
+  {
+    "keyword": "Cycling (Reciclar)",
+    "explanation": "Pague o custo de reciclar e descarte este card para comprar um novo card."
+  },
+  {
+    "keyword": "Prowess (Destreza)",
+    "explanation": "Toda vez que você conjura uma mágica que não seja de criatura, esta criatura ganha +1/+1 até o final do turno."
+  },
+  {
+    "keyword": "Kicker (Reforçar)",
+    "explanation": "Você pode pagar um custo adicional ao conjurar esta mágica para obter um efeito bônus."
+  },
+  {
+    "keyword": "Flashback",
+    "explanation": "Você pode conjurar este card de seu cemitério pagando seu custo de flashback, e então exile-o."
+  },
+  {
+    "keyword": "Scry (Vidência)",
+    "explanation": "Olhe um número de cartas do topo do seu grimório. Coloque qualquer número delas no fundo e o resto no topo em qualquer ordem."
+  },
+  {
+    "keyword": "Surveil (Vigiar)",
+    "explanation": "Olhe um número de cartas do topo do seu grimório. Coloque qualquer número delas no seu cemitério e o resto no topo em qualquer ordem."
+  },
+  {
+    "keyword": "Explore (Explorar)",
+    "explanation": "Revele a carta do topo. Coloque um marcador +1/+1 se for terreno (e ponha na mão), ou envie para o cemitério."
+  },
+  {
+    "keyword": "Prowl (Espreita)",
+    "explanation": "Você pode conjurar esta mágica por seu custo de espreita se causou dano de combate a um oponente com um card do mesmo tipo."
+  }
+]
