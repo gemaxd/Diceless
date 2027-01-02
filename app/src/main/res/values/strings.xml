@@ -73,4 +73,16 @@
     <string name="middle_menu_restart_cd">Reiniciar partida</string>
     <string name="middle_menu_settings_cd">Configurações</string>
     <string name="middle_menu_schemes_cd">Alterar layout da mesa</string>
+
+    <!-- About Screen -->
+    <string name="about_top_bar_title">Sobre</string>
+    <string name="start_area_shortcut_about">Sobre</string>
+    <string name="about_header_info">INFORMAÇÕES</string>
+    <string name="about_title_app">O que é o Diceless?</string>
+    <string name="about_desc_app">Diceless é um aplicativo companheiro completo para jogos de cartas (Card Games) como Magic: The Gathering. Ele permite controlar pontos de vida, marcadores, dano de comandante, histórico de partidas e personalizar os fundos com artes de cartas de forma imersiva.</string>
+    <string name="about_title_support">Apoie o Projeto</string>
+    <string name="about_desc_support">Diceless é desenvolvido de forma independente. Se você gosta do aplicativo e quer ajudar a mantê-lo ativo, livre de anúncios e em constante evolução, considere apoiar financeiramente.</string>
+    <string name="about_button_donate">Contribuir Financeiramente</string>
+    <string name="about_title_legal">Avisos Legais &amp; Direitos</string>
+    <string name="about_desc_legal">Magic: The Gathering é uma marca registrada e detida pela Wizards of the Coast LLC, uma subsidiária da Hasbro, Inc. Este aplicativo é um utilitário independente criado por fãs e não é afiliado, endossado, patrocinado ou aprovado pela Wizards of the Coast.</string>
 </resources>

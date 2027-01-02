@@ -13,6 +13,7 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import androidx.savedstate.serialization.SavedStateConfiguration
+import com.manarimjesse.diceless.features.about.presentation.AboutScreen
 import com.manarimjesse.diceless.features.battlegrid.presentation.BattleGridScreen
 import com.manarimjesse.diceless.features.history.ui.HistoryDetailScreen
 import com.manarimjesse.diceless.features.history.ui.HistoryScreen
@@ -37,6 +38,7 @@ fun NavigationRoot(modifier: Modifier = Modifier) {
                     subclass(Route.ProfileImageSearch::class, Route.ProfileImageSearch.serializer())
                     subclass(Route.ProfileImageList::class, Route.ProfileImageList.serializer())
                     subclass(Route.SettingsArea::class, Route.SettingsArea.serializer())
+                    subclass(Route.AboutArea::class, Route.AboutArea.serializer())
                 }
             }
 
@@ -104,6 +106,11 @@ fun NavigationRoot(modifier: Modifier = Modifier) {
                     is Route.SettingsArea -> {
                         NavEntry(key) {
                             SettingsScreen()
+                        }
+                    }
+                    is Route.AboutArea -> {
+                        NavEntry(key) {
+                            AboutScreen()
                         }
                     }
                     else -> error("Unknown NavKey: $key")

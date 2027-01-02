@@ -23,6 +23,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Button
@@ -87,6 +88,11 @@ fun StartingAreaScreen(
                 navigator.navigate(
                     route = Route.SettingsArea
                 )
+            },
+            onAbout = {
+                navigator.navigate(
+                    route = Route.AboutArea
+                )
             }
         )
     }
@@ -98,7 +104,8 @@ fun StartingAreaContent(
     onContinue: () -> Unit = {},
     onStartNewGame: () -> Unit = {},
     onHistory: () -> Unit = {},
-    onOptions: () -> Unit = {}
+    onOptions: () -> Unit = {},
+    onAbout: () -> Unit = {}
 ){
     Scaffold(
         containerColor = Color.Transparent,
@@ -142,7 +149,8 @@ fun StartingAreaContent(
                 // Shortcuts Section
                 StarterAreaShortcuts(
                     onHistory = onHistory,
-                    onOptions = onOptions
+                    onOptions = onOptions,
+                    onAbout = onAbout
                 )
             }
 
@@ -446,7 +454,8 @@ private fun StarterAreaNewGameCard(
 @Composable
 private fun StarterAreaShortcuts(
     onHistory: () -> Unit = {},
-    onOptions: () -> Unit = {}
+    onOptions: () -> Unit = {},
+    onAbout: () -> Unit = {}
 ){
     Column {
         Text(
@@ -474,6 +483,15 @@ private fun StarterAreaShortcuts(
             icon = Icons.Default.Settings,
             title = stringResource(R.string.start_area_shortcut_settings),
             onClick = onOptions
+        )
+
+        Spacer(modifier = Modifier.height(Dimens.SpacingSmall))
+
+        // Shortcut Item: About
+        ShortcutItem(
+            icon = Icons.Default.Info,
+            title = stringResource(R.string.start_area_shortcut_about),
+            onClick = onAbout
         )
     }
 }
