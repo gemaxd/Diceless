@@ -47,7 +47,9 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.manarimjesse.diceless.R
 import com.manarimjesse.diceless.app.navigation.LocalNavigator
+import com.manarimjesse.diceless.core.designsystem.components.Accordion
 import com.manarimjesse.diceless.core.designsystem.dimens.Dimens
+import com.manarimjesse.diceless.domain.model.EvergreenRule
 import com.manarimjesse.diceless.features.about.mvi.AboutActions
 import com.manarimjesse.diceless.features.about.mvi.AboutState
 import com.manarimjesse.diceless.features.about.viewmodel.AboutViewModel
@@ -153,7 +155,7 @@ fun AboutContent(
             when (tab) {
                 0 -> AboutUsTab()
                 1 -> AboutAppTab()
-                2 -> AboutGameTab()
+                2 -> AboutGameTab(state.evergreenRules)
             }
         }
     }
@@ -271,7 +273,7 @@ fun AboutAppTab() {
 }
 
 @Composable
-fun AboutGameTab() {
+fun AboutGameTab(rules: List<EvergreenRule>) {
     Text(
         text = "SOBRE O JOGO",
         style = MaterialTheme.typography.labelSmall.copy(
@@ -302,11 +304,37 @@ fun AboutGameTab() {
         color = MaterialTheme.colorScheme.onSurfaceVariant
     )
 
+    Spacer(modifier = Modifier.height(Dimens.SpacingSmall))
+
     Text(
-        text = "No Commander, os jogadores iniciam tipicamente com 40 pontos de vida. Além disso, existe uma regra especial de dano de comandante: se um único comandante causa 21 ou mais de dano de combate ao mesmo jogador ao longo da partida, esse jogador é eliminado, independentemente de seus pontos de vida restantes. O Diceless foi construído especificamente para gerenciar essas regras com precisão cirúrgica.",
-        style = MaterialTheme.typography.bodyLarge,
+        text = "PALAVRAS-CHAVE EVERGREEN",
+        style = MaterialTheme.typography.titleMedium.copy(
+            fontWeight = FontWeight.Bold
+        ),
+        color = MaterialTheme.colorScheme.onBackground
+    )
+
+    Text(
+        text = "Palavras-chave evergreen são mecânicas fundamentais que aparecem em quase todas as coleções de Magic. Toque em uma regra para ver sua explicação:",
+        style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant
     )
+
+    Spacer(modifier = Modifier.height(Dimens.SpacingSmall))
+
+    Column(
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        rules.forEach { rule ->
+            Accordion(title = rule.keyword) {
+                Text(
+                    text = rule.explanation,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+    }
 }
 
 @Preview(name = "About Screen Light", uiMode = Configuration.UI_MODE_NIGHT_NO)
@@ -315,7 +343,15 @@ fun AboutGameTab() {
 fun PreviewAboutScreen() {
     DicelessTheme {
         Surface {
-            AboutContent(state = AboutState(selectedTab = 0))
+            AboutContent(
+                state = AboutState(
+                    selectedTab = 2,
+                    evergreenRules = listOf(
+                        EvergreenRule("Flying", "Esta criatura só pode ser bloqueada por criaturas com voar ou alcance."),
+                        EvergreenRule("Trample", "Esta criatura pode causar dano excedente ao oponente.")
+                    )
+                )
+            )
         }
     }
 }
